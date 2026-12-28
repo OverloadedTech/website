@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { DUCK } from "./duck";
-import { Icon } from "./icons";
+import { Duck, Icon } from "./icons";
 import {
   closeWindow,
   focusWindow,
@@ -234,7 +233,7 @@ export function Desktop() {
               </button>
             );
           })}
-          <pre class="desk-duck">{DUCK}</pre>
+          <Duck class="desk-duck" />
         </div>
       </div>
 

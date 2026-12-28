@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { DUCK } from "./duck";
+import { Duck } from "./icons";
 import { spinStyle } from "./spin";
 import { dirty, requestTerminal, reset, set, useOs } from "./state";
 
@@ -84,7 +84,7 @@ export function DuckFight() {
   if (friends) {
     return (
       <div class="duckfight friends">
-        <pre class="big-duck">{DUCK}</pre>
+        <Duck class="big-duck" />
         <p>she takes the bread. no hurry, no grudge.</p>
         <p class="small">
           she is the one who opened the door out of the kiosk in the first place. a fair trade: a
@@ -103,7 +103,7 @@ export function DuckFight() {
       <div class={`duckfight${hurt ? " hurt" : ""}`}>
         <div class="flames" />
         <div class="roam" style={{ transform: where }}>
-          <pre class={`big-duck${hurt ? " hit" : ""}`}>{DUCK}</pre>
+          <Duck class={hurt ? "big-duck hit" : "big-duck"} />
         </div>
         <div class="hp">
           <div>
@@ -271,7 +271,7 @@ export function InceptionDuck() {
   return (
     <div class="flyby" key={count} role="status">
       <div class="say">{INCEPTION[(count - 1) % INCEPTION.length]}</div>
-      <pre>{DUCK}</pre>
+      <Duck />
     </div>
   );
 }

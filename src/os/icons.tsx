@@ -149,6 +149,13 @@ function paths(art: string) {
   return { full, half };
 }
 
+// the one from the favicon, drawn in layout.html
+export const Duck = ({ class: name = "" }: { class?: string }) => (
+  <svg class={`px ${name}`} aria-hidden="true">
+    <use href="#duck" />
+  </svg>
+);
+
 const cache: Record<string, { full: string; half: string }> = {};
 
 export function Icon({ name }: { name: string }) {

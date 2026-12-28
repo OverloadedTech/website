@@ -35,7 +35,7 @@ body {
 }
 
 /* 16x16 sprites, only ever drawn at whole multiples of that */
-.px {
+:where(.px) {
   display: inline-block;
   width: 16px;
   height: 16px;
@@ -125,7 +125,7 @@ header.top [aria-current]:hover {
 }
 
 .escape .say {
-  margin-left: 0.35rem;
+  margin-left: 0.15rem;
 }
 
 html.term-open .escape {
@@ -416,23 +416,22 @@ canvas.confetti {
   position: relative;
 }
 
-.cv-duck pre,
-.flyby pre {
-  margin: 0;
-  font-size: 0.7rem;
-  line-height: 1.05;
-  color: var(--accent);
+.cv-duck .px,
+.flyby .px {
+  display: block;
+  width: 64px;
+  height: 64px;
 }
 
-.cv-duck pre {
+.cv-duck .body > .px {
   transform-origin: 60% 100%;
   animation: wind-up 1.5s ease-in-out both;
 }
 
 .cv-duck .cone {
   position: absolute;
-  left: 0.55rem;
-  top: -1.55rem;
+  left: 14px;
+  top: -28px;
   animation: cone-throw 1.5s linear both;
 }
 
@@ -543,8 +542,6 @@ html[data-bonk] main {
 .poke {
   position: relative;
   padding: 0;
-  font-size: 3.4rem;
-  line-height: 1;
   background: none;
   border: 0;
   cursor: pointer;
@@ -552,8 +549,10 @@ html[data-bonk] main {
   animation: bob 3.6s ease-in-out infinite;
 }
 
-.poke span {
+.poke .px {
   display: block;
+  width: 64px;
+  height: 64px;
 }
 
 .poke:hover {
@@ -561,7 +560,7 @@ html[data-bonk] main {
   transform: translateY(-4px) rotate(-7deg);
 }
 
-.poke:active span {
+.poke:active .px {
   transform: scaleY(0.86) scaleX(1.12);
 }
 
@@ -570,7 +569,7 @@ html[data-bonk] main {
   animation: fly-away 1s cubic-bezier(0.4, 0, 0.55, 1) forwards;
 }
 
-.poke.flying span {
+.poke.flying .px {
   animation: flap 0.16s ease-in-out infinite;
 }
 
@@ -683,7 +682,7 @@ html[data-bonk] main {
 @media (prefers-reduced-motion: reduce) {
   .poke,
   .cv-duck,
-  .cv-duck pre,
+  .cv-duck .body > .px,
   .cv-duck .cone,
   .cone-layer .bonk {
     animation: none;

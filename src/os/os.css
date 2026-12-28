@@ -124,12 +124,9 @@
 .desk-duck {
   position: absolute;
   right: 24px;
-  bottom: 20px;
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.05;
-  color: var(--accent);
-  opacity: 0.5;
+  bottom: 16px;
+  width: 64px;
+  height: 64px;
 }
 
 .topbar,
@@ -1106,12 +1103,9 @@
 }
 
 .big-duck {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.05;
-  text-align: left;
-  color: #ffd166;
-  user-select: none;
+  display: block;
+  width: 160px;
+  height: 160px;
   animation: hover 1.6s ease-in-out infinite alternate;
 }
 
@@ -1189,10 +1183,6 @@
 
 .duckfight.friends {
   background: radial-gradient(circle at 50% 60%, #3d3416, #120f05 60%, #000);
-}
-
-.duckfight.friends .big-duck {
-  font-size: 1.2rem;
 }
 
 .crack {
@@ -1338,7 +1328,7 @@
   animation: fly-in 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both;
 }
 
-.flyby pre {
+.flyby .px {
   animation: flap-wings 0.42s ease-in-out infinite alternate;
 }
 
@@ -1362,7 +1352,7 @@
   .big-duck,
   .duckfight .flames,
   .flyby,
-  .flyby pre {
+  .flyby .px {
     animation: none;
   }
 }
