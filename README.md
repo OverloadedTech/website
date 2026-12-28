@@ -24,6 +24,10 @@ npm run check   # typescript
 - `site/stuff/` is what the "index" button in the footer lists, see below.
 - `build.mjs` glues all that together into `dist/` and bundles `src/` with
   esbuild. No framework for the pages, they're just HTML.
+- `src/themes.css` has the colours of every theme. Yellow is for the duck and for
+  where you are, links are never yellow.
+- The duck, the cone and the feather are pixel sprites at the top of
+  `site/layout.html`, use them with `<use href="#duck" />`.
 - `src/page/` is the small stuff on the pages: the age counter, the CV button,
   the duck on the likes page, and the link handling that swaps pages without a
   reload (so an open terminal survives clicking around).
