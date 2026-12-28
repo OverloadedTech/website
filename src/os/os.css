@@ -602,6 +602,102 @@ a.btn:hover {
   align-self: end;
 }
 
+/* buttons for fingers, under the picture on a phone and over it when it's sideways */
+
+.doom .fingers {
+  z-index: 1;
+  align-self: end;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 18px 26px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.doom .pad4 {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  touch-action: none;
+}
+
+.doom .pad4 i {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  background: #4d5256;
+  border: 2px solid;
+  border-color: #8d9296 #24282b #24282b #8d9296;
+  opacity: 0.85;
+}
+
+.doom .pad4 .u {
+  top: 0;
+  left: 52px;
+}
+
+.doom .pad4 .l {
+  top: 52px;
+  left: 0;
+}
+
+.doom .pad4 .r {
+  top: 52px;
+  right: 0;
+}
+
+.doom .pad4 .d {
+  bottom: 0;
+  left: 52px;
+}
+
+.doom .pad4 .on,
+.doom .keys button:active {
+  background: #a01208;
+  border-color: #24282b #d8574a #d8574a #24282b;
+}
+
+.doom .keys {
+  display: grid;
+  grid-template: "menu fire" 52px "open fire" 52px / 66px 92px;
+  gap: 10px;
+}
+
+.doom .keys button {
+  padding: 0;
+  font: 700 0.9rem var(--mono);
+  color: #fff;
+  background: #4d5256;
+  border: 2px solid;
+  border-color: #8d9296 #24282b #24282b #8d9296;
+  opacity: 0.9;
+  touch-action: none;
+}
+
+.doom .keys .fire {
+  grid-area: fire;
+  background: #7d1a10;
+}
+
+.doom .keys .open {
+  grid-area: open;
+}
+
+.doom .keys .menu {
+  grid-area: menu;
+}
+
+@container (max-aspect-ratio: 1 / 1) {
+  .doom canvas,
+  .doom p {
+    align-self: start;
+  }
+}
+
 .pad {
   padding: 14px;
 }

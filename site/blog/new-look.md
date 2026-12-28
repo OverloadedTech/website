@@ -15,7 +15,7 @@ There used to be a different drawing of the duck in every corner of the site. No
 
 ## DOOM
 
-DOOM was already on the desktop, but it was a frame with a page of the Internet Archive in it. Now it runs from this site: it's the original shareware episode, with the engine compiled to WebAssembly, and all of it together is about 5 MB. WASD works, and so do saved games until you reload.
+DOOM was already on the desktop, but it was a frame with a page of the Internet Archive in it. Now it runs from this site: it's the original shareware episode, with the engine compiled to WebAssembly, and all of it together is about 5 MB. WASD works, and so do saved games until you reload. On a phone you get buttons for it.
 
 ## singularity
 

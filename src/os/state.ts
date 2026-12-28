@@ -136,7 +136,10 @@ export function front(s: State) {
 export const kioskOn = () => state.units["lucazani.service"];
 // the highest a window can go, below the top bar on the desktop
 const ceiling = () => (kioskOn() ? 0 : 38);
-export const isPhone = () => window.innerWidth < 760;
+// a phone on its side is wide enough, but it's still a phone. the keyboard doesn't change its screen
+export const isPhone = () =>
+  window.innerWidth < 760 ||
+  (Math.min(screen.width, screen.height) < 500 && matchMedia("(pointer: coarse)").matches);
 
 const TITLES: Record<App, string> = {
   terminal: "guest@lucazani: ~",
@@ -261,7 +264,7 @@ let lastW = 0;
 export function refit() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const phone = vw < 760;
+  const phone = isPhone();
   // phone keyboard only changes the height, ignore that
   if (phone && wasPhone && vw === lastW) return;
   const grew = wasPhone === true && !phone;

@@ -86,8 +86,7 @@ export function MobileWarn() {
     <div class="modal">
       <div>
         <p>
-          <b>this is made for a computer.</b> on a phone everything is really small, and DOOM needs
-          a keyboard.
+          <b>this is made for a computer.</b> on a phone everything is really small.
         </p>
         <p class="small">it still works if you want to try.</p>
         <p>

@@ -60,8 +60,16 @@ const KEYS: Record<string, number> = {
 
 const IN_MENU: Record<string, number> = { KeyW: UP, KeyS: DOWN, KeyA: LEFT, KeyD: RIGHT };
 
-const CONTROLS =
-  "WASD to move, mouse or arrows to turn, click or F to fire, E to open doors, shift to run, esc for the menu";
+const TOUCH = matchMedia("(pointer: coarse)").matches;
+const CONTROLS = TOUCH
+  ? "the pad walks and turns. fire also picks things in the menu"
+  : "WASD to move, mouse or arrows to turn, click or F to fire, E to open doors, shift to run, esc for the menu";
+
+// fingers don't have an esc key
+const BUTTONS = ["fire", "open", "menu"] as const;
+type Button = (typeof BUTTONS)[number];
+const codeOf = (b: Button, menu: boolean) =>
+  b === "menu" ? 27 : b === "open" ? 0xa2 : menu ? 13 : 0xa3;
 
 // saved games survive closing the window, but not a reload. like everything else in here
 const saves = new Map<number, Uint8Array>();
@@ -99,6 +107,64 @@ async function load(rate: number, quit: (message: string) => void) {
   return game;
 }
 
+function Fingers({ press }: { press: (id: string, codes: number[]) => void }) {
+  const [pushed, setPushed] = useState<number[]>([]);
+
+  // one pad for all of it, so a thumb can slide from forward to forward and left
+  const steer = (e: PointerEvent) => {
+    const pad = e.currentTarget as HTMLElement;
+    if (e.type === "pointerdown") pad.setPointerCapture(e.pointerId);
+    else if (e.type === "pointermove" && !pad.hasPointerCapture(e.pointerId)) return;
+    const r = pad.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const y = ((e.clientY - r.top) / r.height) * 2 - 1;
+    const up = e.type === "pointerup" || e.type === "pointercancel";
+    const codes = up
+      ? []
+      : [
+          ...(y < -0.28 ? [UP] : y > 0.28 ? [DOWN] : []),
+          ...(x < -0.28 ? [LEFT] : x > 0.28 ? [RIGHT] : []),
+        ];
+    setPushed(codes);
+    press("pad", codes);
+  };
+
+  return (
+    <div class="fingers" onContextMenu={(e) => e.preventDefault()}>
+      <div
+        class="pad4"
+        onPointerDown={steer}
+        onPointerMove={steer}
+        onPointerUp={steer}
+        onPointerCancel={steer}
+      >
+        {[UP, LEFT, RIGHT, DOWN].map((code, i) => (
+          <i key={code} class={`${"ulrd"[i]}${pushed.includes(code) ? " on" : ""}`} />
+        ))}
+      </div>
+      <div class="keys">
+        {BUTTONS.map((b) => {
+          const letGo = () => press(b, []);
+          return (
+            <button
+              key={b}
+              class={b}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                press(b, [codeOf(b, false)]);
+              }}
+              onPointerUp={letGo}
+              onPointerCancel={letGo}
+            >
+              {b}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function Doom({ win }: { win: Win }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -109,6 +175,7 @@ export function Doom({ win }: { win: Win }) {
   // the game gets every key until you click on something else
   const [listening, setListening] = useState(true);
   const live = useRef(true);
+  const touch = useRef<(id: string, codes: number[]) => void>(() => {});
   live.current = listening;
 
   useEffect(() => setListening(inFront), [inFront]);
@@ -155,6 +222,22 @@ export function Doom({ win }: { win: Win }) {
       return KEYS[e.code] ? [KEYS[e.code], ...typed] : typed;
     };
 
+    // what a finger is holding right now, nothing when it's gone
+    touch.current = (id, codes) => {
+      if (!game) return;
+      const before = held.get(id) ?? [];
+      const menu = game.mode() !== 0;
+      const now = id === "fire" && codes.length ? [codeOf("fire", menu)] : codes;
+      if (id === "fire" && before.length && now.length) return;
+      for (const c of before) if (!now.includes(c)) game.key(c, 0);
+      for (const c of now) if (!before.includes(c)) game.key(c, 1);
+      if (now.length) held.set(id, now);
+      else held.delete(id);
+      if (!now.length) return;
+      setPlaying(true);
+      if (audio.state === "suspended") void audio.resume();
+    };
+
     const onDown = (e: KeyboardEvent) => {
       if (!live.current || !game || e.metaKey) return;
       const codes = codesFor(e);
@@ -177,7 +260,7 @@ export function Doom({ win }: { win: Win }) {
     };
 
     const onClick = (e: MouseEvent) => {
-      if (e.button !== 0 || !game || game.mode()) return;
+      if (TOUCH || e.button !== 0 || !game || game.mode()) return;
       setPlaying(true);
       if (audio.state === "suspended") void audio.resume();
       // the first click takes the mouse, the ones after it shoot
@@ -302,7 +385,8 @@ export function Doom({ win }: { win: Win }) {
   return (
     <div class="doom" ref={root}>
       <canvas ref={canvas} width={W} height={H} aria-label="DOOM" />
-      {hint && <p class={hint === CONTROLS ? "low" : ""}>{hint}</p>}
+      {hint && <p class={hint === CONTROLS && !TOUCH ? "low" : ""}>{hint}</p>}
+      {TOUCH && <Fingers press={(id, codes) => touch.current(id, codes)} />}
     </div>
   );
 }

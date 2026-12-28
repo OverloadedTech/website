@@ -183,7 +183,7 @@ const MANUAL: [string, string[]][] = [
       "mousepad: text editor. saved files show up on the desktop, as long as storage.service is running.",
       "paint: pencil, brush, eraser, shapes, fill, spray, text and a colour picker. import with the button, drag and drop or paste. `set as desktop` makes it the wallpaper until you reload.",
       "geometry.gl: drag to rotate, scroll to zoom, double click to reset.",
-      "doom: shareware DOOM, the whole first episode. WASD to move, mouse or arrows to turn, click or F to fire, E or space to open doors, shift to run, `esc` for the menu and saved games. click outside the window to pause it.",
+      "doom: shareware DOOM, the whole first episode. WASD to move, mouse or arrows to turn, click or F to fire, E or space to open doors, shift to run, `esc` for the menu and saved games. click outside the window to pause it. on a phone there are buttons.",
       "DOOM's engine is free software (GPL), its source is at `/doom/source.tar.gz`.",
       "Bloombread Terminal: stocks, crypto, a chart and the news, with 10,000 fake bread to trade with. type a ticker like `nvda`, `buy 2`, `sell all`, or a number to open that headline. `help` has the rest.",
       "Bloombread's prices are live from Kraken. what it has are tokenized stocks, so they're close to the real price but not the same. headlines are from GDELT, or Hacker News when GDELT is busy.",
