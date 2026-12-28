@@ -93,3 +93,7 @@ rest. `source.tar.gz` is its complete source and has to stay next to `doom.wasm`
 Pushing to `main` runs `.github/workflows/pages.yml`, which builds and publishes
 `dist/` to GitHub Pages. In the repo settings, Pages has to be set to
 "GitHub Actions" as the source.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Except for DOOM (`doom/` and `public/doom/`), which is GPL.
