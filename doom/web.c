@@ -146,6 +146,20 @@ EXPORT(key) void web_key(int code, int down) {
     keys[key_in++ % 64].down = down;
 }
 
+// once a tic at most, a second one would replace the first
+EXPORT(mouse) void web_mouse(int buttons, int dx) {
+    event_t event = {.type = ev_mouse, .data1 = buttons, .data2 = dx};
+    D_PostEvent(&event);
+}
+
+extern boolean menuactive;
+extern int messageToPrint, saveStringEnter;
+
+// what keys mean right now: 0 playing, 1 in a menu, 2 typing or answering y/n
+EXPORT(mode) int web_mode(void) {
+    return saveStringEnter || messageToPrint ? 2 : menuactive ? 1 : 0;
+}
+
 int DG_GetKey(int *pressed, unsigned char *code) {
     if (key_in == key_out) return 0;
     *pressed = keys[key_out % 64].down;
@@ -243,8 +257,9 @@ sound_module_t web_sound_module = {
 EXPORT(wad) uint8_t *web_wad(int size) { return wad = malloc(wad_size = size); }
 
 EXPORT(start) void web_start(int sample_rate) {
-    static char *args[] = {"doom", "-iwad", "DOOM1.WAD"};
-    myargc = 3;
+    // straight into the first level. the menu is one esc away
+    static char *args[] = {"doom", "-iwad", "DOOM1.WAD", "-skill", "3", "-warp", "1", "1"};
+    myargc = 8;
     myargv = args;
     opl_rate(rate = sample_rate);
     dg_Create();

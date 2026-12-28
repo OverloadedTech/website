@@ -589,7 +589,21 @@ a.btn:hover {
   width: min(100cqw, 133.33cqh);
   aspect-ratio: 4 / 3;
   image-rendering: pixelated;
-  outline: 0;
+}
+
+.doom p {
+  z-index: 1;
+  max-width: 56ch;
+  margin: 12px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  text-align: center;
+  background: #000;
+  pointer-events: none;
+}
+
+.doom .low {
+  align-self: end;
 }
 
 .pad {

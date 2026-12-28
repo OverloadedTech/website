@@ -13,17 +13,33 @@ interface Engine {
   tic(): number;
   mix(frames: number): number;
   key(code: number, down: number): void;
+  mouse(buttons: number, dx: number): void;
+  mode(): number;
 }
 
 const W = 320;
 const H = 200;
 const TIC = 1000 / 35;
 
+// what mode() answers
+const MENU = 1;
+const TYPING = 2;
+
+const UP = 0xad;
+const DOWN = 0xaf;
+const LEFT = 0xac;
+const RIGHT = 0xae;
+
 const KEYS: Record<string, number> = {
-  ArrowUp: 0xad,
-  ArrowDown: 0xaf,
-  ArrowLeft: 0xac,
-  ArrowRight: 0xae,
+  KeyW: UP,
+  KeyS: DOWN,
+  KeyA: 0xa0,
+  KeyD: 0xa1,
+  KeyE: 0xa2,
+  ArrowUp: UP,
+  ArrowDown: DOWN,
+  ArrowLeft: LEFT,
+  ArrowRight: RIGHT,
   Comma: 0xa0,
   Period: 0xa1,
   ControlLeft: 0xa3,
@@ -41,6 +57,11 @@ const KEYS: Record<string, number> = {
   // the browser keeps F5, F11 and F12
   ...Object.fromEntries([1, 2, 3, 4, 6, 7, 8, 9, 10].map((n) => [`F${n}`, 0xba + n])),
 };
+
+const IN_MENU: Record<string, number> = { KeyW: UP, KeyS: DOWN, KeyA: LEFT, KeyD: RIGHT };
+
+const CONTROLS =
+  "WASD to move, mouse or arrows to turn, click or F to fire, E to open doors, shift to run, esc for the menu";
 
 // saved games survive closing the window, but not a reload. like everything else in here
 const saves = new Map<number, Uint8Array>();
@@ -78,36 +99,134 @@ async function load(rate: number, quit: (message: string) => void) {
   return game;
 }
 
-function Game({ win, audio }: { win: Win; audio: AudioContext }) {
+export function Doom({ win }: { win: Win }) {
+  const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const game = useRef<Engine | null>(null);
-  const held = useRef(new Map<string, number[]>());
   const [note, setNote] = useState("loading, it's about 5 MB");
+  const [playing, setPlaying] = useState(false);
   const inFront = useOs((s) => front(s) === win.id);
 
-  useEffect(() => {
-    if (inFront) canvas.current?.focus();
-  }, [inFront]);
+  // the game gets every key until you click on something else
+  const [listening, setListening] = useState(true);
+  const live = useRef(true);
+  live.current = listening;
+
+  useEffect(() => setListening(inFront), [inFront]);
 
   useEffect(() => {
+    if (listening) (document.activeElement as HTMLElement | null)?.blur();
+    else if (document.pointerLockElement === canvas.current) document.exitPointerLock();
+  }, [listening]);
+
+  useEffect(() => {
+    const el = canvas.current!;
+    const audio = new AudioContext();
+    const held = new Map<string, number[]>();
+    let game: Engine | undefined;
     let raf = 0;
     let over = false;
+    let turned = 0;
+    let button = 0;
+    let canLock = true;
+    let escaped = 0;
+
     const stop = (message: string) => {
       over = true;
       if (message) setNote(message);
       else closeWindow(win.id);
     };
+    const locked = () => document.pointerLockElement === el;
+
+    const release = (code: string) => {
+      for (const key of held.get(code) ?? []) game?.key(key, 0);
+      held.delete(code);
+    };
+    const releaseAll = () => {
+      [...held.keys()].forEach(release);
+      button = 0;
+    };
+
+    const codesFor = (e: KeyboardEvent) => {
+      // cheats, y/n and names for saved games
+      const typed = /^[ -~]$/.test(e.key) ? [e.key.toLowerCase().charCodeAt(0)] : [];
+      const mode = game!.mode();
+      if (mode === TYPING && typed.length) return typed;
+      if (mode === MENU && IN_MENU[e.code]) return [IN_MENU[e.code]];
+      return KEYS[e.code] ? [KEYS[e.code], ...typed] : typed;
+    };
+
+    const onDown = (e: KeyboardEvent) => {
+      if (!live.current || !game || e.metaKey) return;
+      const codes = codesFor(e);
+      if (!codes.length) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (audio.state === "suspended") void audio.resume();
+      if (e.code === "Escape") escaped = performance.now();
+      setPlaying(true);
+      if (held.has(e.code)) return;
+      held.set(e.code, codes);
+      for (const code of codes) game.key(code, 1);
+    };
+    const onUp = (e: KeyboardEvent) => release(e.code);
+
+    const onPointer = (e: PointerEvent) => {
+      const inside = !!root.current?.closest(".win")?.contains(e.target as Node);
+      setListening(inside);
+      if (!inside) releaseAll();
+    };
+
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || !game || game.mode()) return;
+      setPlaying(true);
+      if (audio.state === "suspended") void audio.resume();
+      // the first click takes the mouse, the ones after it shoot
+      if (locked() || !canLock) button = 1;
+      else Promise.resolve(el.requestPointerLock()).catch(() => (canLock = false));
+    };
+    const onMove = (e: MouseEvent) => {
+      if (locked()) turned += e.movementX;
+    };
+    const onRelease = () => (button = 0);
+
+    // browsers use esc to give the mouse back and don't tell the page, so open the menu here
+    const onLock = () => {
+      if (locked() || !game || !live.current || game.mode()) return;
+      if (performance.now() - escaped < 300) return;
+      game.key(27, 1);
+      game.key(27, 0);
+    };
+
+    // ctrl fires and W walks. outside of a Mac that's also how you close a tab
+    const onLeave = (e: BeforeUnloadEvent) => {
+      if (live.current && (held.has("ControlLeft") || held.has("ControlRight"))) e.preventDefault();
+    };
+
+    const listeners: [EventTarget, string, (e: never) => unknown][] = [
+      [window, "keydown", onDown],
+      [window, "keyup", onUp],
+      [window, "blur", releaseAll],
+      [window, "pointerdown", onPointer],
+      [window, "mousemove", onMove],
+      [window, "mouseup", onRelease],
+      [window, "beforeunload", onLeave],
+      [document, "pointerlockchange", onLock],
+      [el, "mousedown", onClick],
+    ];
+    for (const [target, type, fn] of listeners)
+      target.addEventListener(type, fn as unknown as EventListener, true);
 
     load(audio.sampleRate, stop)
       .then((engine) => {
         if (over) return;
-        game.current = engine;
+        game = engine;
         setNote("");
-        const g = canvas.current!.getContext("2d")!;
+        const g = el.getContext("2d")!;
         const image = g.createImageData(W, H);
         let last = performance.now();
         let due = 0;
         let queued = 0;
+        let pressed = 0;
 
         const sound = () => {
           if (audio.state !== "running") return;
@@ -127,24 +246,39 @@ function Game({ win, audio }: { win: Win; audio: AudioContext }) {
           }
         };
 
+        const tic = () => {
+          if (turned || button !== pressed) {
+            engine.mouse(button, turned * 4);
+            pressed = button;
+            turned = 0;
+          }
+          return engine.tic();
+        };
+
         const frame = (now: number) => {
           if (over) return;
+          raf = requestAnimationFrame(frame);
           due += Math.min(now - last, 100);
           last = now;
+          // nobody should get shot while they're typing somewhere else
+          if (!live.current) {
+            due = 0;
+            return;
+          }
           try {
             let at = 0;
-            for (; due >= TIC; due -= TIC) at = engine.tic();
+            for (; due >= TIC; due -= TIC) at = tic();
             if (at) {
               image.data.set(new Uint8Array(engine.memory.buffer, at, W * H * 4));
               g.putImageData(image, 0, 0);
             }
+            if (locked() && engine.mode()) document.exitPointerLock();
             sound();
           } catch (e) {
+            cancelAnimationFrame(raf);
             // quitting also ends up here, stop() has already dealt with it
             if (!over) stop(`it crashed: ${e}`);
-            return;
           }
-          raf = requestAnimationFrame(frame);
         };
         raf = requestAnimationFrame(frame);
       })
@@ -155,65 +289,20 @@ function Game({ win, audio }: { win: Win; audio: AudioContext }) {
     return () => {
       over = true;
       cancelAnimationFrame(raf);
+      for (const [target, type, fn] of listeners)
+        target.removeEventListener(type, fn as unknown as EventListener, true);
+      if (locked()) document.exitPointerLock();
       void audio.close();
     };
   }, []);
 
-  const press = (e: KeyboardEvent) => {
-    if (e.metaKey || !game.current) return;
-    const codes = [];
-    if (KEYS[e.code]) codes.push(KEYS[e.code]);
-    // cheats, y/n and names for saved games
-    if (/^[ -~]$/.test(e.key)) codes.push(e.key.toLowerCase().charCodeAt(0));
-    if (!codes.length) return;
-    e.preventDefault();
-    if (held.current.has(e.code)) return;
-    held.current.set(e.code, codes);
-    for (const code of codes) game.current.key(code, 1);
-  };
-  const release = (code: string) => {
-    for (const key of held.current.get(code) ?? []) game.current?.key(key, 0);
-    held.current.delete(code);
-  };
+  const hint =
+    note || (!listening ? "paused, click here to keep playing" : playing ? "" : CONTROLS);
 
   return (
-    <div class="doom">
-      <canvas
-        ref={canvas}
-        width={W}
-        height={H}
-        tabIndex={0}
-        aria-label="DOOM"
-        onKeyDown={press}
-        onKeyUp={(e) => release(e.code)}
-        onBlur={() => [...held.current.keys()].forEach(release)}
-      />
-      {note && <p>{note}</p>}
-    </div>
-  );
-}
-
-export function Doom({ win }: { win: Win }) {
-  const [audio, setAudio] = useState<AudioContext>();
-  if (audio) return <Game win={win} audio={audio} />;
-  return (
-    <div class="pad">
-      <p>DOOM (shareware, 1993). Runs in your browser, inside this window.</p>
-      <p class="small">
-        arrows to move, ctrl or F to fire, space to use, shift to run, esc for the menu
-      </p>
-      {/* browsers only allow sound that starts with a click */}
-      <p>
-        <button class="btn" onClick={() => setAudio(new AudioContext())}>
-          start doom
-        </button>
-      </p>
-      <p class="small">
-        the engine is free software (GPL),{" "}
-        <a href="/doom/source.tar.gz" download>
-          here's the source
-        </a>
-      </p>
+    <div class="doom" ref={root}>
+      <canvas ref={canvas} width={W} height={H} aria-label="DOOM" />
+      {hint && <p class={hint === CONTROLS ? "low" : ""}>{hint}</p>}
     </div>
   );
 }
