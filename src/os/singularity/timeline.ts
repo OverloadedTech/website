@@ -8,8 +8,9 @@ export const DETACH = 0.45;
 export const FALL = 5.2;
 export const HUSH = 10.4;
 export const SLAM = 11.9;
+/** how long the cracks take to get everywhere */
 export const CRACK = 0.17;
-export const SHATTER = 1.5;
+export const SHATTER = 1.7;
 
 const FAR = 7.6;
 const TOP_SPEED = 15;
@@ -51,6 +52,33 @@ export const HIT = (() => {
   return i * STEP;
 })();
 export const END = HIT + CRACK + SHATTER;
+
+// time after the glass gives way: a hit, slow motion to look at it, and then through
+const pace = (t: number) =>
+  1.5 + (0.17 - 1.5) * smooth(t, 0.02, 0.16) + 1.55 * smooth(t, 0.62, 1.12);
+const passed: number[] = [0];
+for (let i = 1; i * STEP <= SHATTER + 0.1; i++) passed.push(passed[i - 1] + pace(i * STEP) * STEP);
+
+/** `since` it hit the screen */
+export function crash(since: number) {
+  const t = Math.max(0, since - CRACK);
+  const gone = passed[Math.min(passed.length - 1, Math.floor(t / STEP))];
+  const way = clamp(gone / passed[Math.floor((SHATTER - 0.06) / STEP)]);
+  const hurt = Math.exp(-since * 11);
+  return {
+    gone,
+    /** how far the cracks are from where it hit */
+    front: since < CRACK ? 0.03 + 2.2 * (since / CRACK) ** 1.4 : 99,
+    /** how much further in the page still is */
+    deep: 2.6 * (1 - way) ** 2.4,
+    bright: 0.4 + 0.6 * way ** 1.5,
+    away: 1 - smooth(way, 0.55, 1),
+    smear: 0.035 * clamp((pace(t) - 0.4) / 1.2) * clamp(t * 20) * (1 - way),
+    /** the hit pushes everything a bit closer, that also hides the edges while it shakes */
+    near: NEAR * (1 - 0.04 * hurt),
+    shake: [Math.sin(since * 97) * 0.014 * hurt, Math.cos(since * 83) * 0.014 * hurt],
+  };
+}
 
 export function camera(t: number) {
   const back = smooth(t, DETACH, 4.9);

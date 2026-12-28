@@ -18,29 +18,32 @@ void project(vec3 p) {
 }
 `;
 
-// white fog that gets thicker with distance, plus slow clouds of it hanging at a few distances
+// the room is black, and so is the fog in it: it swallows things with distance, and there are clouds
+// of it hanging around. the only light comes from the screens
 const FRAG = `${HEAD}
 in vec3 world;
 out vec4 paint;
-uniform sampler2D noise;
+uniform sampler2D picture, noise;
 uniform vec3 bottom;
-const vec3 FOG = vec3(0.965, 0.972, 0.978);
 vec3 fog(vec3 color, vec3 at) {
   vec3 d = at - eye;
   float far = length(d);
   vec3 ray = d / far;
-  float clear = exp(-pow(far * 0.07, 1.8));
+  float clear = exp(-pow(far * 0.066, 1.7));
   for (int i = 0; i < 4; i++) {
     float s = 1.3 + float(i) * 2.1;
     vec3 p = eye + ray * s;
     float n = texture(noise, vec2(p.x + p.z * 0.6, p.y + p.z * 0.35) * 0.045 + time * vec2(0.004, 0.007)).r;
-    clear *= 1.0 - 0.5 * smoothstep(0.55, 1.0, n) * smoothstep(s, s + 1.4, far);
+    clear *= 1.0 - 0.55 * smoothstep(0.5, 1.0, n) * smoothstep(s, s + 1.4, far);
   }
   // it lies on the ground too, except right where you land
-  float low = exp(-max(0.0, at.y - bottom.y) * 1.3) * smoothstep(0.75, 3.6, distance(at.xz, bottom.xz));
-  clear *= 1.0 - low * smoothstep(0.1, 0.75, texture(noise, at.xz * 0.06 + time * 0.012).r);
+  float low = exp(-max(0.0, at.y - bottom.y) * 1.3) * smoothstep(0.9, 4.6, distance(at.xz, bottom.xz));
+  clear *= 1.0 - low * smoothstep(0.1, 0.8, texture(noise, at.xz * 0.06 + time * 0.012).r);
+  // a trace of the screens' colour in it, or it looks like nothing's there
+  vec3 light = textureLod(picture, vec2(0.5), 12.0).rgb + 0.02;
+  light /= max(light.r, max(light.g, light.b));
   float n = texture(noise, ray.xy * 0.22 + ray.z * 0.1 + eye.xy * 0.004).r;
-  vec3 air = FOG - vec3(0.1, 0.085, 0.07) * smoothstep(0.4, 0.9, n);
+  vec3 air = light * 0.05 * smoothstep(0.42, 1.0, n);
   return mix(color, air, (1.0 - clear) * away);
 }
 `;
@@ -88,7 +91,6 @@ void main() {
 in vec2 uv;
 in vec3 facing;
 flat in float mine, seed;
-uniform sampler2D picture;
 void main() {
   vec3 n = normalize(facing);
   vec3 c;
@@ -102,15 +104,23 @@ void main() {
     float line = floor(at.y * 34.0);
     at.x += bad * (fract(sin(line * 12.9 + beat) * 4375.5) - 0.5) * 0.09;
     c = texture(picture, vec2(at.x, 1.0 - at.y)).rgb;
-    c *= mix(1.0, 0.86 + 0.24 * seed, odd);
-    vec3 look = normalize(world - eye);
-    float edge = 1.0 - abs(dot(look, n));
-    c += (0.03 + 0.5 * pow(edge, 3.0)) * smoothstep(0.35, 0.65, fract((uv.x + uv.y * 0.55) * 0.5 + seed)) * odd;
+    // brighter than on the page, unless the page is white already
+    float white = dot(textureLod(picture, vec2(0.5), 12.0).rgb, vec3(0.3, 0.6, 0.1));
+    c *= 1.0 + (facing.y > 0.5 ? 0.6 : 0.3) * max(0.0, 1.0 - white * 1.6) * away;
+    c *= 1.0 - 0.22 * smoothstep(0.5, 0.9, white) * away;
+    c *= mix(1.0, 0.8 + 0.3 * seed, odd);
+    // a reflection of the others across from it
+    float edge = 1.0 - abs(dot(normalize(world - eye), n));
+    c += c * (0.1 + 1.2 * pow(edge, 3.0)) * smoothstep(0.35, 0.65, fract((uv.x + uv.y * 0.55) * 0.5 + seed)) * odd;
   } else if (world.z < -0.35 && facing.y < 0.5) {
-    c = vec3(0.045, 0.05, 0.055);
+    c = vec3(0.004);
   } else {
-    float light = 0.55 + 0.45 * dot(n, normalize(vec3(0.35, 0.8, 0.5)));
-    c = vec3(0.17, 0.18, 0.19) * light + 0.03;
+    // black plastic, lit by the glass it's around
+    vec2 near = clamp(uv, 0.02, 0.98);
+    vec3 spill = textureLod(picture, vec2(near.x, 1.0 - near.y), 5.0).rgb;
+    float inward = 1.0 - max(n.z, n.y * step(0.5, facing.y));
+    float close = exp(-length((uv - clamp(uv, 0.0, 1.0)) * vec2(1.6, 1.0)) * 34.0);
+    c = vec3(0.022, 0.024, 0.027) * (0.6 + 0.4 * n.y) + spill * close * (0.16 + 0.5 * inward);
   }
   paint = vec4(fog(c, world), 1.0);
 }`,
@@ -146,8 +156,13 @@ flat in vec3 paper, letters;
 uniform sampler2D atlas;
 void main() {
   float on = facing.y > 0.5 ? texture(atlas, uv).r : 0.0;
-  float light = 0.42 + 0.58 * max(0.0, dot(facing, normalize(vec3(0.3, 1.0, 0.25))));
-  paint = vec4(fog(mix(paper, letters, on) * light, world), 1.0);
+  // the screen down there is the lamp
+  vec3 lamp = vec3(bottom.x, bottom.y + 0.8, bottom.z) - world;
+  float far = length(world.xz - bottom.xz);
+  float pool = 1.0 / (1.0 + far * far * 0.42);
+  float light = 0.06 + 1.05 * pool * (0.35 + 0.65 * max(0.0, dot(facing, normalize(lamp)))) + 0.1 * facing.y;
+  vec3 c = mix(paper, letters, on) * light + letters * on * 0.22;
+  paint = vec4(fog(c, world), 1.0);
 }`,
 };
 
@@ -184,10 +199,11 @@ in vec2 uv;
 flat in float dust;
 in float seen;
 uniform sampler2D atlas;
+uniform vec3 pale;
 void main() {
-  float a = dust > 0.5 ? 0.35 : texture(atlas, uv).r * 0.85;
+  float a = dust > 0.5 ? 0.3 : texture(atlas, uv).r * 0.6;
   if (a * seen < 0.01) discard;
-  paint = vec4(vec3(0.2, 0.215, 0.23), a * seen);
+  paint = vec4(pale, a * seen);
 }`,
 };
 
@@ -207,7 +223,7 @@ export const SKY = {
     )
     .replace("#version 300 es", HEAD),
   frag: `${FRAG}
-void main() { paint = vec4(fog(vec3(0.9), world), 1.0); }`,
+void main() { paint = vec4(fog(vec3(0.0), world), 1.0); }`,
 };
 
 // the faster it falls, the more it smears away from where it's heading
@@ -228,79 +244,129 @@ void main() {
     for (int i = 1; i < 11; i++) sum += texture(scene, mix(uv, heading, smear * (float(i) - jitter) / 10.0)).rgb;
     c = sum / 11.0;
   }
-  vec3 glow = textureLod(scene, uv, 4.0).rgb * 0.5 + textureLod(scene, uv, 6.0).rgb * 0.5;
-  c = mix(c, 1.0 - (1.0 - c) * (1.0 - glow * 0.22), away);
+  // light bleeds in the dark
+  vec3 glow = textureLod(scene, uv, 3.0).rgb * 0.3 + textureLod(scene, uv, 5.0).rgb * 0.4 + textureLod(scene, uv, 7.0).rgb * 0.3;
+  c = 1.0 - (1.0 - c) * (1.0 - glow * 0.5 * (1.0 - 0.7 * glow) * away);
   vec2 q = uv - 0.5;
-  c *= 1.0 - dot(q, q) * 0.26 * away;
+  c *= 1.0 - dot(q, q) * 0.7 * away;
   paint = vec4(c, 1.0);
 }`,
 };
 
-// the glass, once you're through it
+// the page further in, which is where you end up
+export const INSIDE = {
+  vert: `#version 300 es
+precision highp float;
+uniform vec2 half_, lens, shake;
+uniform float near, deep;
+out vec2 uv;
+void main() {
+  uv = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+  float z = near + deep;
+  gl_Position = vec4(((uv * 2.0 - 1.0) * half_ + shake) * lens, (z * 80.05 - 8.0) / 79.95, z);
+}`,
+  frag: `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 paint;
+uniform sampler2D picture;
+uniform float bright;
+void main() { paint = vec4(texture(picture, vec2(uv.x, 1.0 - uv.y)).rgb * bright, 1.0); }`,
+};
+
+// the glass. every piece has a front, a back and sides, and turns around its own middle
 export const GLASS = {
   vert: `#version 300 es
 precision highp float;
-in vec2 point, middle;
+in vec3 point, normal;
+in vec2 middle, side;
 in vec3 rand;
 in float rim;
-uniform vec2 half_, lens;
+uniform vec2 half_, lens, shake, hub;
 uniform float gone, near;
-out vec2 uv;
-out float shine, edge, left;
-flat out float sharp;
+out vec2 uv, from;
+out vec3 n, at;
+out float edge;
+flat out vec2 lie;
+flat out vec3 dice;
+flat out float loose, kind;
 void main() {
-  sharp = 0.25 + 0.75 * rand.y * rand.y;
-  uv = point / (half_ * 2.0) + 0.5;
+  uv = point.xy / (half_ * 2.0) + 0.5;
+  from = point.xy - hub;
   edge = rim;
-  vec2 from = middle;
-  float lag = length(middle) * 0.22;
-  float t = max(0.0, gone - lag * 0.35);
-  vec3 axis = normalize(vec3(rand.xy - 0.5, 0.25 * (rand.z - 0.5)) + 0.001);
-  float a = t * (2.2 + 5.0 * rand.z);
-  vec3 p = vec3(point - middle, 0.0);
-  p = p * cos(a) + cross(axis, p) * sin(a) + axis * dot(axis, p) * (1.0 - cos(a));
-  vec3 n = vec3(0.0, 0.0, 1.0);
-  n = n * cos(a) + cross(axis, n) * sin(a) + axis * dot(axis, n) * (1.0 - cos(a));
-  shine = pow(abs(dot(n, normalize(vec3(0.4, 0.6, 0.7)))), 14.0) * smoothstep(0.0, 0.2, t);
-  vec2 way = normalize(middle + (rand.xy - 0.5) * 0.12);
-  p.xy += middle + way * t * (0.35 + 1.5 * rand.x) + vec2(0.0, -1.5 * t * t);
-  p.z += t * (0.1 + 0.85 * rand.y);
-  left = 1.0 - smoothstep(0.75, 1.3, t);
+  lie = side;
+  dice = rand;
+  // front, side, back, and splinters
+  kind = rim < 0.0 ? 3.0 : normal.z > 0.5 ? 0.0 : normal.z < -0.5 ? 2.0 : 1.0;
+
+  float far = length(middle - hub);
+  float t = max(0.0, gone - far * 0.2 - rand.z * 0.025);
+  loose = t;
+  vec2 way = normalize(middle - hub + (rand.xy - 0.5) * 0.05);
+  // the middle gets punched in first, so everything tips towards it
+  vec3 axis = normalize(vec3(-way.y, way.x, 0.0) + (rand - 0.5) * 1.1);
+  float a = t * (1.0 + 6.5 * rand.z * rand.z) * (kind > 2.5 ? 4.0 : 1.0);
+  float c = cos(a), s = sin(a);
+  vec3 p = vec3(point.xy - middle, point.z);
+  p = p * c + cross(axis, p) * s + axis * dot(axis, p) * (1.0 - c);
+  n = normal * c + cross(axis, normal) * s + axis * dot(axis, normal) * (1.0 - c);
+  p.xy += middle + way * t * (0.22 + 0.95 * rand.x);
+  // and then you go past it
+  p.z += t * 0.2 + t * t * (0.7 + 1.7 * rand.y) * (kind > 2.5 ? 0.7 : 1.0) - 0.9 * t * exp(-t * 7.0 - far * 5.0);
+  at = p;
+  p.xy += shake;
   float z = near - p.z;
   gl_Position = vec4(p.xy * lens, (z * 80.05 - 8.0) / 79.95, z);
 }`,
   frag: `#version 300 es
 precision highp float;
-in vec2 uv;
-in float shine, edge, left;
-flat in float sharp;
+in vec2 uv, from;
+in vec3 n, at;
+in float edge;
+flat in vec2 lie;
+flat in vec3 dice;
+flat in float loose, kind;
 out vec4 paint;
 uniform sampler2D picture;
-uniform float gone;
+uniform float front, near;
+vec3 image(vec2 p, float blur) { return textureLod(picture, vec2(p.x, 1.0 - p.y), blur).rgb; }
 void main() {
-  vec3 c = texture(picture, vec2(uv.x, 1.0 - uv.y)).rgb;
-  float w = fwidth(edge);
-  float line = 1.0 - smoothstep(w * 0.3, w * 1.1, edge);
-  // white on dark, dark on white
-  vec3 crack = mix(vec3(0.97, 0.985, 1.0), vec3(0.3, 0.34, 0.38), smoothstep(0.5, 0.75, dot(c, vec3(0.3, 0.6, 0.1))));
-  c = mix(mix(c, vec3(1.0), shine * 0.6), crack, line * sharp);
-  paint = vec4(c, 1.0) * left;
-}`,
-};
-
-export const PUFF = {
-  vert: FULL,
-  frag: `#version 300 es
-precision highp float;
-in vec2 uv;
-out vec4 paint;
-uniform sampler2D noise;
-uniform float gone, wide;
-void main() {
-  vec2 q = (uv - 0.5) * vec2(wide, 1.0);
-  float n = texture(noise, q * 0.35 / (0.6 + gone) + 0.3).r;
-  float a = 1.0 - smoothstep(0.0, 1.0, gone * 1.35 - 0.05 + (0.5 - n) * 0.55 + (0.35 - length(q)) * 0.35);
-  if (gone <= 0.0) a = 1.0;
-  paint = vec4(vec3(0.95, 0.957, 0.963), 1.0) * clamp(a, 0.0, 1.0);
+  vec3 look = normalize(vec3(0.0, 0.0, near) - at);
+  vec3 m = normalize(n);
+  if (dot(m, look) < 0.0) m = -m;
+  float glint = pow(max(0.0, dot(m, normalize(look + normalize(vec3(-0.5, 0.75, 0.5))))), 60.0)
+    + 0.6 * pow(max(0.0, dot(m, normalize(look + normalize(vec3(0.8, -0.2, 0.45))))), 90.0);
+  float rimlight = pow(1.0 - max(0.0, dot(m, look)), 3.0);
+  float free = smoothstep(0.0, 0.06, loose);
+  vec3 c;
+  if (kind > 2.5) {
+    c = vec3(0.5, 0.56, 0.6) * (0.12 + 1.5 * glint + 0.5 * rimlight) + image(uv, 4.0) * 0.6;
+    if (loose <= 0.0) discard;
+  } else if (kind > 1.5) {
+    c = image(uv, 3.0) * 0.16 + vec3(0.7, 0.78, 0.82) * glint * 0.7;
+  } else if (kind > 0.5) {
+    // you look into the glass from the side
+    c = image(uv, 3.0) * 0.75 + vec3(0.1, 0.13, 0.14) + vec3(0.7, 0.8, 0.84) * (glint + 0.25 * rimlight);
+  } else {
+    // the cracks haven't arrived everywhere yet
+    float open = 1.0 - smoothstep(front - 0.05, front, length(from));
+    // a piece that sits a bit crooked shows a bit of something else
+    vec2 bend = (dice.xy - 0.5) * 0.013 * open + m.xy * 0.03 * free;
+    float w = fwidth(edge);
+    c = textureGrad(picture, vec2(uv.x + bend.x, 1.0 - uv.y - bend.y), dFdx(uv), dFdy(uv)).rgb;
+    c *= 1.0 + (dice.z - 0.5) * 0.3 * open;
+    // the screen loses power
+    c *= mix(1.0, 0.62, smoothstep(0.0, 0.45, loose));
+    // the punch leaves a bruise
+    c *= 1.0 - 0.55 * open * exp(-dot(from, from) * 160.0);
+    // a crack has a lit side and a side in the shade
+    float wide = 0.0007 + 0.0022 * dice.y * dice.y;
+    float line = (1.0 - smoothstep(wide, wide + w * 1.2, edge)) * open;
+    float lit = dot(lie, vec2(-0.55, 0.83));
+    vec3 crack = lit > 0.0 ? c * 0.6 + vec3(0.62, 0.7, 0.74) * (0.25 + 0.75 * lit) : c * 0.12;
+    c = mix(c, crack, line * (0.45 + 0.55 * dice.x));
+    c += vec3(0.75, 0.84, 0.88) * (glint * 0.85 + rimlight * 0.2) * free;
+  }
+  paint = vec4(c, 1.0);
 }`,
 };

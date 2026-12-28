@@ -1,6 +1,6 @@
-import { BITS, GLASS, POST, PUFF, SCREENS, SKY, SLABS } from "./shaders";
+import { BITS, GLASS, INSIDE, POST, SCREENS, SKY, SLABS } from "./shaders";
 import type { Shot } from "./snapshot";
-import { CRACK, END, FOV, GROUND, HIT, LANDING, NEAR, camera } from "./timeline";
+import { END, FOV, GROUND, HIT, LANDING, camera, crash } from "./timeline";
 
 type GL = WebGL2RenderingContext;
 type Rgb = [number, number, number];
@@ -276,71 +276,133 @@ function scatter(pieces: Piece[]) {
   return bits;
 }
 
-// cracks run out from where you hit it, with rings across them
+const THICK = 0.014;
+
+type Shape = number[][];
+
+const middleOf = (shape: Shape) =>
+  [0, 1].map((k) => shape.reduce((sum, p) => sum + p[k], 0) / shape.length);
+
+/** both halves of a shape, cut along a line through `at` that `across` is square to */
+function cut(shape: Shape, at: number[], across: number[]): Shape[] {
+  const side = shape.map((p) => (p[0] - at[0]) * across[0] + (p[1] - at[1]) * across[1]);
+  const half = (sign: number) =>
+    shape.flatMap((b, i) => {
+      const k = (i + shape.length - 1) % shape.length;
+      const a = shape[k];
+      const [da, db] = [side[k] * sign, side[i] * sign];
+      if (da > 0 && db > 0) return [];
+      if (da <= 0 && db <= 0) return [b];
+      const f = da / (da - db);
+      const c = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      return db <= 0 ? [c, b] : [c];
+    });
+  return [half(1), half(-1)].filter((s) => s.length > 2);
+}
+
+// cracks run straight out from where it got hit, all the way to the edges. then every slice in
+// between breaks across, again and again, into tiny pieces in the middle and big ones outside
 function shatter(w: number, h: number) {
   const out: number[] = [];
-  const hub = [(Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.1];
-  const spokes = 19;
-  const reach = Math.hypot(w, h) * 1.25;
-  const rings = [0, 0.022, 0.06, 0.12, 0.22, 0.36, 0.56, 0.84];
-  const angles = Array.from(
-    { length: spokes },
-    (_, i) => ((i + (Math.random() - 0.5) * 0.62) / spokes) * Math.PI * 2,
-  );
-  const net = rings.map((r, ri) =>
-    angles.map((a) => {
-      const far = r * reach * (ri ? 0.82 + Math.random() * 0.36 : 0);
-      const bend = a + (Math.random() - 0.5) * 0.16;
-      return [hub[0] + Math.cos(bend) * far, hub[1] + Math.sin(bend) * far];
-    }),
-  );
+  const hub = [(Math.random() - 0.5) * 0.16, (Math.random() - 0.5) * 0.12];
 
-  // cut a piece along one side of the screen
-  const clip = (shape: number[][], axis: number, sign: number, limit: number) => {
-    const inside = (p: number[]) => p[axis] * sign <= limit;
-    return shape.flatMap((b, i) => {
-      const a = shape[(i + shape.length - 1) % shape.length];
-      if (inside(a) === inside(b)) return inside(b) ? [b] : [];
-      const k = (limit * sign - a[axis]) / (b[axis] - a[axis]);
-      const cut = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-      return inside(b) ? [cut, b] : [cut];
-    });
+  let slices: Shape[] = [
+    [
+      [-w, -h],
+      [w, -h],
+      [w, h],
+      [-w, h],
+    ],
+  ];
+  // each cut goes through the hub, so it makes two cracks. they never line up perfectly
+  const cracks = 10;
+  for (let i = 0; i < cracks; i++) {
+    const a = ((i + (Math.random() - 0.5) * 0.8) / cracks) * Math.PI;
+    const at = hub.map((v) => v + (Math.random() - 0.5) * 0.012);
+    slices = slices.flatMap((s) => cut(s, at, [Math.cos(a), Math.sin(a)]));
+  }
+
+  const cells: Shape[] = [];
+  const split = (shape: Shape, depth: number) => {
+    let long = 0;
+    let ends = [shape[0], shape[1]];
+    for (const a of shape)
+      for (const b of shape) {
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (d > long) [long, ends] = [d, [a, b]];
+      }
+    const mid = middleOf(shape);
+    const far = Math.hypot(mid[0] - hub[0], mid[1] - hub[1]);
+    if (depth > 9 || long < (0.028 + far * 0.62) * (0.65 + Math.random() * 0.8)) {
+      cells.push(shape);
+      return;
+    }
+    // closer to the end that got hit, and never quite square
+    const [near, other] = ends.sort(
+      (a, b) => Math.hypot(a[0] - hub[0], a[1] - hub[1]) - Math.hypot(b[0] - hub[0], b[1] - hub[1]),
+    );
+    const where = 0.3 + Math.random() * 0.25;
+    const at = [0, 1].map((k) => near[k] + (other[k] - near[k]) * where);
+    const a = Math.atan2(other[1] - near[1], other[0] - near[0]) + (Math.random() - 0.5) * 1.3;
+    const halves = cut(shape, at, [Math.cos(a), Math.sin(a)]);
+    if (halves.length < 2) cells.push(shape);
+    else halves.forEach((s) => split(s, depth + 1));
   };
+  slices.forEach((s) => split(s, 0));
 
-  const add = (points: number[][]) => {
-    let shape = points;
-    for (const [axis, limit] of [
-      [0, w],
-      [1, h],
-    ])
-      for (const sign of [1, -1]) shape = clip(shape, axis, sign, limit);
-    if (shape.length < 3) return;
-    const mid = [0, 1].map((k) => shape.reduce((s, p) => s + p[k], 0) / shape.length);
-    const rand = [Math.random(), Math.random(), Math.random()];
-    shape.forEach((a, i) => {
-      const b = shape[(i + 1) % shape.length];
-      for (const [p, rim] of [
-        [mid, 1],
+  const vertex = (
+    p: number[],
+    z: number,
+    normal: number[],
+    middle: number[],
+    side: number[],
+    rand: number[],
+    rim: number,
+  ) => out.push(p[0], p[1], z, ...normal, ...middle, ...side, ...rand, rim);
+  const dice = () => [Math.random(), Math.random(), Math.random()];
+
+  for (const cell of cells) {
+    const mid = middleOf(cell);
+    const rand = dice();
+    cell.forEach((a, i) => {
+      const b = cell[(i + 1) % cell.length];
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (long < 1e-6) return;
+      const side = [(b[1] - a[1]) / long, (a[0] - b[0]) / long];
+      // how far the middle is from this edge. in between it's right by itself
+      const rim = (a[0] - mid[0]) * side[0] + (a[1] - mid[1]) * side[1];
+      for (const [z, up] of [
+        [0, 1],
+        [-THICK, -1],
+      ]) {
+        vertex(mid, z, [0, 0, up], mid, side, rand, rim);
+        vertex(a, z, [0, 0, up], mid, side, rand, 0);
+        vertex(b, z, [0, 0, up], mid, side, rand, 0);
+      }
+      for (const [p, z] of [
         [a, 0],
+        [a, -THICK],
+        [b, -THICK],
+        [a, 0],
+        [b, -THICK],
         [b, 0],
       ] as [number[], number][])
-        out.push(...p, ...mid, ...rand, rim);
+        vertex(p, z, [...side, 0], mid, side, rand, 0);
     });
-  };
 
-  // the last ring has to cover the corners
-  net.push(angles.map((a) => [hub[0] + Math.cos(a) * reach * 3, hub[1] + Math.sin(a) * reach * 3]));
-  for (let r = 0; r < net.length - 1; r++)
-    for (let s = 0; s < spokes; s++) {
-      const n = (s + 1) % spokes;
-      const [a, b, c, d] = [net[r][s], net[r + 1][s], net[r + 1][n], net[r][n]];
-      if (r === 0) add([a, b, c]);
-      else if (Math.random() < 0.35) {
-        add([a, b, c]);
-        add([a, c, d]);
-      } else add([a, b, c, d]);
+    // splinters come out of the cracks
+    for (let i = 0; i < 4; i++) {
+      const at = cell[Math.floor(Math.random() * cell.length)];
+      const size = 0.002 + Math.random() ** 3 * 0.011;
+      const own = dice();
+      for (let k = 0; k < 3; k++) {
+        const a = own[2] * 6 + (k / 3) * Math.PI * 2;
+        const p = [at[0] + Math.cos(a) * size * (k ? 1 : 2.2), at[1] + Math.sin(a) * size];
+        vertex(p, 0.002, [0, 0, 1], at, [0, 0], own, -1);
+      }
     }
-  return out;
+  }
+  return { hub, out };
 }
 
 function clouds() {
@@ -386,7 +448,7 @@ export interface Scene {
 }
 
 export function buildScene(canvas: HTMLCanvasElement, shot: Shot): Scene {
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, stencil: false });
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, stencil: false });
   if (!gl) throw new Error("no webgl2");
   canvas.width = shot.picture.width;
   canvas.height = shot.picture.height;
@@ -431,7 +493,7 @@ export function buildScene(canvas: HTMLCanvasElement, shot: Shot): Scene {
   const sky = program(gl, SKY);
   const post = program(gl, POST);
   const glass = program(gl, GLASS);
-  const puff = program(gl, PUFF);
+  const inside = program(gl, INSIDE);
 
   const box = shape(gl, screens.p, [["point", "normal"], [3, 3], monitor(half[0], half[1])]);
   const floor = shape(
@@ -446,12 +508,17 @@ export function buildScene(canvas: HTMLCanvasElement, shot: Shot): Scene {
     [["corner"], [2], [-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5]],
     [["place", "rect", "shape"], [3, 4, 3], scatter(pieces)],
   );
+  const { hub, out: pieces3d } = shatter(half[0], half[1]);
   const shards = shape(gl, glass.p, [
-    ["point", "middle", "rand", "rim"],
-    [2, 2, 3, 1],
-    shatter(half[0], half[1]),
+    ["point", "normal", "middle", "side", "rand", "rim"],
+    [3, 3, 2, 2, 3, 1],
+    pieces3d,
   ]);
   const nothing = gl.createVertexArray();
+  // loose words have to show up on black, whatever the theme
+  const pale = ["--fg", "--bg"]
+    .map(readTheme())
+    .sort((a, b) => b[0] + b[1] + b[2] - a[0] - a[1] - a[2])[0];
 
   // enough of them that the edges are lost in the fog
   const columns = Math.ceil(15 / pitch[0]) * 2 + 1;
@@ -554,6 +621,7 @@ export function buildScene(canvas: HTMLCanvasElement, shot: Shot): Scene {
     if (cam.away > 0) {
       ready(bits);
       bits.num("speed", cam.speed);
+      bits.num("pale", ...pale);
       gl!.enable(gl!.BLEND);
       gl!.blendFunc(gl!.SRC_ALPHA, gl!.ONE_MINUS_SRC_ALPHA);
       gl!.depthMask(false);
@@ -563,10 +631,53 @@ export function buildScene(canvas: HTMLCanvasElement, shot: Shot): Scene {
       gl!.disable(gl!.BLEND);
     }
 
+    // straight down, wherever that is on the screen right now
+    const z = Math.max(0.12, -ahead[1]);
+    develop(cam.away, cam.speed ** 1.5 * 0.13, [
+      0.5 + ((-right[1] / z) * lens[0]) / 2,
+      0.5 + ((-up[1] / z) * lens[1]) / 2,
+    ]);
+  }
+
+  function through(since: number) {
+    const now = crash(since);
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, smooth);
+    gl!.viewport(0, 0, w, h);
+    gl!.disable(gl!.BLEND);
+    gl!.enable(gl!.DEPTH_TEST);
+    gl!.clearColor(0, 0, 0, 1);
+    gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
+    slot(0, picture);
+
+    for (const p of [inside, glass]) {
+      p.use();
+      p.int("picture", 0);
+      p.num("half_", ...half);
+      p.num("lens", ...lens);
+      p.num("shake", ...now.shake);
+      p.num("near", now.near);
+    }
+    inside.use();
+    inside.num("deep", now.deep);
+    inside.num("bright", now.bright);
+    gl!.bindVertexArray(nothing);
+    if (now.gone > 0) gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
+
+    glass.use();
+    glass.num("hub", ...hub);
+    glass.num("gone", now.gone);
+    glass.num("front", now.front);
+    gl!.bindVertexArray(shards.vao);
+    gl!.drawArrays(gl!.TRIANGLES, 0, shards.corners);
+
+    develop(now.away * Math.min(1, since * 6), now.smear, [0.5, 0.5]);
+  }
+
+  // from the big smooth picture to what you see
+  function develop(away: number, smear: number, heading: number[]) {
     gl!.bindFramebuffer(gl!.READ_FRAMEBUFFER, smooth);
     gl!.bindFramebuffer(gl!.DRAW_FRAMEBUFFER, flat);
     gl!.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl!.COLOR_BUFFER_BIT, gl!.NEAREST);
-
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.disable(gl!.DEPTH_TEST);
@@ -574,47 +685,17 @@ export function buildScene(canvas: HTMLCanvasElement, shot: Shot): Scene {
     gl!.generateMipmap(gl!.TEXTURE_2D);
     post.use();
     post.int("scene", 0);
-    post.num("away", cam.away);
-    // straight down, wherever that is on the screen right now
-    const z = Math.max(0.12, -ahead[1]);
-    post.num("heading", 0.5 + ((-right[1] / z) * lens[0]) / 2, 0.5 + ((-up[1] / z) * lens[1]) / 2);
-    post.num("smear", cam.speed ** 1.5 * 0.13 * (t < HIT ? 1 : 0));
+    post.num("away", away);
+    post.num("heading", ...heading);
+    post.num("smear", smear);
     gl!.bindVertexArray(nothing);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
-  }
-
-  function crash(gone: number) {
-    gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
-    gl!.viewport(0, 0, canvas.width, canvas.height);
-    gl!.disable(gl!.DEPTH_TEST);
-    gl!.clearColor(0, 0, 0, 0);
-    gl!.clear(gl!.COLOR_BUFFER_BIT);
-    gl!.enable(gl!.BLEND);
-    gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
-    slot(0, picture);
-    slot(2, noise);
-
-    puff.use();
-    puff.int("noise", 2);
-    puff.num("gone", gone);
-    puff.num("wide", aspect);
-    gl!.bindVertexArray(nothing);
-    gl!.drawArrays(gl!.TRIANGLES, 0, 3);
-
-    glass.use();
-    glass.int("picture", 0);
-    glass.num("half_", ...half);
-    glass.num("lens", ...lens);
-    glass.num("near", NEAR);
-    glass.num("gone", gone);
-    gl!.bindVertexArray(shards.vao);
-    gl!.drawArrays(gl!.TRIANGLES, 0, shards.corners);
   }
 
   return {
     draw(t) {
       if (t < HIT) world(t);
-      else if (t < END) crash(t - HIT - CRACK);
+      else if (t < END) through(t - HIT);
     },
     ease() {
       if (scale < 0.5) return;

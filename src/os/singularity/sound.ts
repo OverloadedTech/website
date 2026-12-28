@@ -1,4 +1,4 @@
-import { CRACK, DETACH, FALL, HIT, HUSH, SLAM } from "./timeline";
+import { CRACK, DETACH, END, FALL, HIT, HUSH, SLAM } from "./timeline";
 
 // like the fight, all of it is made on the spot
 
@@ -194,54 +194,91 @@ export function startSound() {
       osc("sine", 1244.5, HUSH - 0.1, HIT, ring);
       for (const t of [HUSH + 0.28, HUSH + 0.5, HUSH + 1.08, HUSH + 1.3]) thump(t, 0.5, 78, 0.3);
 
-      // the floor
-      thump(HIT, 1.5, 120, 1.6);
+      // the hit
+      thump(HIT, 1.5, 120, 1.9);
       thump(HIT + 0.01, 0.9, 320, 0.3);
       hiss(
         HIT,
-        HIT + 0.9,
+        HIT + 0.5,
         filter(
           "lowpass",
-          1400,
+          1100,
           0.5,
           gain(both, [
             [0, 0],
             [HIT, 0],
             [HIT + 0.005, 0.8],
-            [HIT + 0.12, 0.22],
-            [HIT + 0.9, 0],
+            [HIT + 0.1, 0.2],
+            [HIT + 0.5, 0],
           ]),
         ),
       );
-      const splinter = HIT + CRACK;
-      hiss(
-        HIT,
-        HIT + 0.7,
-        filter(
-          "highpass",
-          4200,
-          0.6,
-          gain(both, [
-            [0, 0],
-            [HIT, 0.5],
-            [HIT + 0.05, 0.1],
-            [splinter, 0.1],
-            [splinter + 0.01, 0.6],
-            [HIT + 0.7, 0],
-          ]),
-        ),
-      );
-      for (let i = 0; i < 46; i++) {
-        const at = splinter + Math.random() ** 1.8 * 1.25;
-        const length = 0.06 + Math.random() * 0.22;
+
+      // cracks running to the edges, closer and closer together
+      const broken = HIT + CRACK;
+      const snap = (at: number, loud: number, hz: number) => {
         const g = gain(both, [
           [0, 0],
           [at, 0],
-          [at + 0.002, 0.03 + Math.random() * 0.07],
+          [at + 0.001, loud],
+          [at + 0.014, 0],
+        ]);
+        hiss(at, at + 0.02, filter("bandpass", hz, 1.2, g));
+      };
+      for (let i = 0; i < 16; i++)
+        snap(HIT + 0.012 + CRACK * Math.sqrt(i / 16), 0.5 + Math.random(), 2200 + i * 260);
+
+      // it gives way
+      hiss(
+        broken,
+        broken + 0.5,
+        filter(
+          "highpass",
+          3600,
+          0.6,
+          gain(both, [
+            [0, 0],
+            [broken, 0],
+            [broken + 0.004, 0.7],
+            [broken + 0.09, 0.16],
+            [broken + 0.5, 0],
+          ]),
+        ),
+      );
+      thump(broken, 0.8, 90, 1.1);
+
+      // slow motion: pieces of glass that ring, lower and longer than they should
+      const rush = broken + 0.62;
+      for (let i = 0; i < 40; i++) {
+        const slow = i < 26;
+        const at = slow ? broken + 0.03 + Math.random() * 0.62 : rush + Math.random() * 0.8;
+        const length = slow ? 0.3 + Math.random() * 0.5 : 0.05 + Math.random() * 0.12;
+        const hz = (slow ? 900 : 2600) + Math.random() ** 1.5 * (slow ? 3200 : 6500);
+        const g = gain(both, [
+          [0, 0],
+          [at, 0],
+          [at + 0.003, 0.02 + Math.random() * 0.05],
+          [at + length * 0.3, 0.012],
           [at + length, 0],
         ]);
-        osc(i % 3 ? "sine" : "triangle", 2200 + Math.random() * 7000, at, at + length, g);
+        const ring = osc(i % 3 ? "sine" : "triangle", hz, at, at + length, g);
+        if (slow) ring.frequency.linearRampToValueAtTime(hz * 0.94, zero + at + length);
       }
+
+      // and through, with the air rushing past until the page is there
+      const past = gain(both, [
+        [0, 0],
+        [broken + 0.3, 0],
+        [rush + 0.45, 0.5],
+        [END - 0.32, 0.3],
+        [END - 0.04, 0],
+      ]);
+      const air2 = filter("bandpass", 300, 0.7, past);
+      air2.frequency.setValueAtTime(300, zero + broken + 0.3);
+      air2.frequency.exponentialRampToValueAtTime(2600, zero + rush + 0.45);
+      air2.frequency.exponentialRampToValueAtTime(260, zero + END - 0.04);
+      hiss(broken + 0.3, END, air2);
+      thump(END - 0.12, 0.6, 72, 0.5);
     },
     /** `now` for when somebody skips it */
     stop(now: boolean) {
