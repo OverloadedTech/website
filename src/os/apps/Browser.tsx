@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
-import { updateWindow, type Win } from "../state";
-import { Duck } from "../icons";
+import { updateWindow, useOs, type Win } from "../state";
+import { Duck, EvilDuck } from "../icons";
 import { embed } from "./small";
 
 type Tab = { id: number; urls: string[]; at: number; reloads: number };
@@ -194,10 +194,12 @@ export function Browser({ win }: { win: Win }) {
 
 function Start({ onSearch }: { onSearch: (q: string) => void }) {
   const [q, setQ] = useState("");
+  // does exactly the same thing
+  const evil = useOs((s) => s.theme === "red");
   return (
     <div class="start-page">
-      <Duck />
-      <h2>duck search</h2>
+      {evil ? <EvilDuck /> : <Duck />}
+      <h2>{evil ? "evil duck search" : "duck search"}</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault();

@@ -839,6 +839,12 @@ a.btn:hover {
   margin-top: 3vh;
 }
 
+/* the horns stick out of the usual 16x16 */
+.start-page .evil {
+  height: 108px;
+  margin-top: calc(3vh - 12px);
+}
+
 .start-page h2 {
   margin: 8px 0 18px;
   font-size: 1.7rem;

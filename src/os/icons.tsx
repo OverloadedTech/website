@@ -221,6 +221,16 @@ export const Duck = ({ class: name = "" }: { class?: string }) => (
   </svg>
 );
 
+// same duck, but evil
+export const EvilDuck = () => (
+  <svg class="px evil" viewBox="0 -2 16 18" aria-hidden="true">
+    <use href="#duck" width="16" height="16" />
+    <path fill="var(--beak)" d="M3-2h1v1h1v1h1v1H4V0H3zM10-2h1v2h-1v1H8V0h1v-1h1z" />
+    <path fill="#1f0205" d="M5 3h1v1H5zM6 2h2v1H6z" />
+    <path fill="#fff" d="M6 3h1v1H6z" />
+  </svg>
+);
+
 const cache: Record<string, { full: string; half: string }> = {};
 
 export function Icon({ name }: { name: string }) {
