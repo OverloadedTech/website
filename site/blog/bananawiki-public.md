@@ -1,30 +1,30 @@
 ---
 title: BananaWiki is public, and it lives at bananawiki.com
 date: 2026-07-25
-summary: It's hosted, it has its own domain, and you can sign up. Also gTTS is gone, Piper is in, and the FSL gave me way too much free time.
+summary: It's hosted, it has its own domain and you can sign up. Also, text-to-speech now runs locally.
 ---
-**BananaWiki is public.** It's hosted, you can go make an account, and it lives at [bananawiki.com](https://bananawiki.com). The old address, bw.lucazani.com, now redirects there. It's the same project, it just got its own name and its own domain.
+**BananaWiki is public.** It's hosted, you can go make an account, and it lives at [bananawiki.com](https://bananawiki.com). The old address, bw.lucazani.com, now redirects there.
 
-I started BananaWiki on my own back in February, because Canalescuola needed a wiki for the Officina Tecnologica project, and it has been growing ever since. It's not a subdomain of my personal site anymore because it stopped being a personal-site-sized thing.
+I started BananaWiki on my own back in February, because Canalescuola needed a wiki for the Officina Tecnologica project, and it kept growing. That's why it has its own domain now and isn't a subdomain of my site anymore.
 
 ## What you get today
 
-Markdown pages, Kanban, canvas, chat, mind maps, per-space permissions, and plugins for the rest (33 of them right now, plus 6 role levels, 3 editor modes and 4 export formats). Free trial, no card, data hosted in the EU. Going from signup to a usable wiki took 95 seconds back at 1.0.0 and takes about 18 now, in my own runs.
+Markdown pages, Kanban, canvas, chat, mind maps, per-space permissions, and plugins for the rest (33 of them right now, plus 6 role levels, 3 editor modes and 4 export formats). Free trial, no card, data hosted in the EU. From sign up to a working wiki it takes about 18 seconds, at 1.0.0 it was 95 (measured by me).
 
-A self-hosted build is the obvious next thing and I want it. Realistically that's a few months out, and I'd rather say "maybe" now than promise a date I'll quietly miss.
+I also want a version you can host yourself, but that's probably a few months away.
 
 <p class="small">Update, September 2026: it happened. BananaWiki is open source and you can run it yourself. <a href="/blog/banana-suite-open-source/">Here's the announcement.</a></p>
 
-## The FSL detour
+## What I did during the FSL
 
-My FSL ran from 8 June to 19 June. It gave me far more usable hours than a normal school stretch does, and I spent almost all of them on this.
+My FSL (the school-work program) was from 8 to 19 June. I had a lot more time than during normal school, and I spent almost all of it on this.
 
-The biggest thing to come out of it was the rewritten TTS pipeline. It used to be gTTS, which meant a network round trip, a dependency on Google and a voice straight out of 2014. Now it's Piper, running locally: faster, works offline, no third party involved, and it sounds like a person who is at least mildly awake. On a 400-word page on the same machine, gTTS took about 11 seconds and Piper takes about 3.
+The biggest thing was text-to-speech. Before, it used gTTS, which needs Google and sounds really old. Now it uses Piper, which runs locally, works offline and sounds a lot better. It's also faster: on the same machine, a 400-word page took about 11 seconds with gTTS and takes about 3 with Piper.
 
 ## BananaForms
 
-For a while there was going to be a second thing, BananaForms: an internal experiment on the same codebase, meant to help Canalescuola fill out forms without someone retyping the same fields forever. A proof of concept, never really meant for the public.
+I was also working on BananaForms, an internal experiment on the same code to help Canalescuola fill out forms without typing the same things every time. It was a proof of concept, not really meant for the public.
 
-**Update: BananaForms is off.** The concept held up and I still think it's a good idea. It's off because splitting my time between two things means shipping neither, and BananaWiki is the one with users. If the forms idea comes back, it comes back as a plugin, which is probably where it belonged from the start.
+**Update: I stopped working on BananaForms.** I still think it's a good idea, but I don't have time for both and BananaWiki is the one with users. If it comes back, it will be as a plugin.
 
-All of this took a lot longer than I said it would. But it's ready now: [go look at it](https://bananawiki.com).
+All of this took a lot longer than I said, but it's ready now: [go look at it](https://bananawiki.com).

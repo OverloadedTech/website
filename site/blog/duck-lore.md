@@ -1,30 +1,28 @@
 ---
-title: The duck, at length
+title: The duck
 date: 2026-08-05
 summary: There is a duck on this site. This post was supposed to go up on 9 June. Yikes.
 ---
-<p class="small">This should have been published on 9 June. It is 5 August. Nearly two months late. Yikes.</p>
+<p class="small">This should have been published on 9 June. It's 5 August. Yikes.</p>
 
-So, there's a duck in the top bar. She's holding a terminal and asking you a question. That question is really the whole post, but people keep emailing me asking what she is, so here's the long version.
+There's a duck in the top bar and she asks you if you want to escape. People keep emailing me about her, so here's what she does.
 
-## The setup
+## The kiosk
 
-What you're looking at is a kiosk. You've seen these: the screen at the mall, the ticket machine at the station, the museum thing that's been showing the same slideshow since 2014. A kiosk is a normal computer with one application locked on top of it, so you can only do the one thing.
+This site is a kiosk, like the screens at the mall or the ticket machines at the station. A kiosk is a normal computer with one app locked on top of it, so that app is the only thing you can use.
 
-Sometimes the kiosk glitches. The application dies, and for a second you see what was underneath the whole time: a desktop, a taskbar, someone's wallpaper. That moment is the best thing about kiosks and I've wanted to build one for years.
+Sometimes the app crashes and you can see the desktop underneath. I love when that happens, and I've wanted to build something like it for years.
 
 ## The duck
 
-The duck is the one process on this machine that was never supposed to be running, and she's the reason you can get out at all. She hands you a terminal. Nobody told her to.
+The duck isn't supposed to be running on this machine, but she is, and she gives you a terminal. That's how you get out.
 
-A few people have already worked out that you can point that terminal at her. I'm not going to tell you what happens. I'll tell you that it doesn't work, it will never work, and you should absolutely try anyway.
+A few people already found out that you can use that terminal against her. I won't tell you what happens, but it doesn't work and it never will. Try it anyway.
 
-She is immortal, and given what she did for you, that seems fair. Be nice to her. Or don't. She has been fine so far.
+## What to do
 
-## What to actually do
+Open the terminal and type `help`, then try whatever looks interesting. There's also `lore`.
 
-Open the terminal. Type `help`. Read it like you would read the help output of a program you just installed: skeptically, and then try the thing that looks like it shouldn't be there. Then type `lore`.
+Upper and lower case don't matter, `sudo` doesn't matter either, and you can't permanently break anything. If you want to start over, there's a command for that. The rest is for you to find.
 
-Some things aren't part of the puzzle, so I'll just say them: commands ignore case, they don't care if you put `sudo` in front, and nothing you do here can permanently break anything. There's also a way to wipe yourself back to a clean slate if you want to start over. Everything else, go find it.
-
-<p class="small">If you end up somewhere that looks broken rather than intentional, that's a bug, and I'd like the email.</p>
+<p class="small">If something looks broken and not just weird, it's probably a bug, so <a href="/contact/">email me</a>.</p>

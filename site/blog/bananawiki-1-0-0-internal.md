@@ -1,26 +1,26 @@
 ---
 title: BananaWiki 1.0.0 (internal)
 date: 2026-06-04
-summary: The first version I'm willing to call 1.0.0. Internal only, but the whole thing finally holds together.
+summary: The first version I'd call 1.0.0. It's internal only for now, but everything works.
 ---
-BananaWiki hit 1.0.0 today. It's an internal release: no signups, no public instance yet. But every piece of it works at the same time, which has not been true for the last four months.
+BananaWiki is at 1.0.0 as of today. It's an internal release, so there's no sign up and no public instance yet, but after four months everything works at the same time.
 
-Short recap for whoever landed here by accident: BananaWiki is a Flask platform where you make your own wiki. Markdown pages, private or public spaces, users with roles, and a plugin system that carries the interesting parts: mind maps, Kanban boards, canvas, chat.
+If you don't know it, BananaWiki is a Flask platform where you make your own wiki. It has Markdown pages, private or public spaces, users with roles, and plugins for things like mind maps, Kanban boards, canvas and chat.
 
 ## Where it stands
 
 32 plugins, 6 role levels, 3 editor modes and 4 export formats.
 
-The plugin count is the number I care about. Everything past the wiki core is a plugin, including the boring built-ins, so the core stays small and anything I regret can be deleted without surgery.
+Everything except the wiki itself is a plugin, even the built-in stuff, so the core stays small and I can remove what I don't like.
 
-Page render time over the 1.0.0 cycle, measured by me on one box (so take it with a grain of salt): about 420 ms in February, 310 in March, 260 in April, 180 in May and 95 now. Most of that drop is me removing things I should never have written. Caching helped a bit, deleting three abstraction layers helped a lot more.
+Page render time over the 1.0.0 cycle, measured by me on one machine (so take it with a grain of salt): about 420 ms in February, 310 in March, 260 in April, 180 in May and 95 now. Caching helped a bit, but most of it came from deleting three abstraction layers I didn't need.
 
-## What 1.0.0 does not mean
+## What's missing
 
 - it only runs internally, for the Officina
-- it is not open source yet
-- it is not stable under people who actively want to break it
+- it's not open source yet
+- if you try to break it, you probably can
 
-It just means I stopped pretending it's a 0.x. Next step is putting it somewhere other people can reach.
+The next step is putting it online for other people.
 
 <p class="small">Update, September 2026: it is open source now. <a href="/blog/banana-suite-open-source/">Here's the post.</a></p>
