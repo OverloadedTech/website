@@ -32,6 +32,9 @@ npm run check   # typescript
 - `src/page/` is the small stuff on the pages: the age counter, the CV button,
   the duck on the likes page, and the link handling that swaps pages without a
   reload (so an open terminal survives clicking around).
+- `src/page/holidays/` is what happens on 24, 25 and 31 December and 1 January. To see
+  it on any other day type `date 12-25` in the terminal, or `date 12-31 23:59:45` for
+  the countdown. `date reset` goes back. Works for my birthday too.
 - `src/os/` is the desktop, windows, terminal and apps, written with Preact. It
   only exists in memory, a reload throws all of it away.
 - `src/os/fight/` is what happens when you stop duck.service: the rules and the

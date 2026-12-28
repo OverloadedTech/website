@@ -29,7 +29,16 @@ async function loadStyles() {
   return css + "*,*::before,*::after{animation:none!important;transition:none!important}";
 }
 
-const LOOK = ["position", "left", "top", "display", "grid-area", "transform", "image-rendering"];
+const LOOK = [
+  "position",
+  "left",
+  "top",
+  "z-index",
+  "display",
+  "grid-area",
+  "transform",
+  "image-rendering",
+];
 
 function copy(doc: Document, css: string): string {
   const view = doc.defaultView!;

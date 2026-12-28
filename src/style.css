@@ -343,11 +343,88 @@ footer p:first-child {
   transform: none;
 }
 
-.birthday {
+.occasion {
   display: inline-block;
   padding: 0.4rem 0.7rem;
   color: var(--accent-ink);
   background: var(--accent);
+}
+
+/* the holidays */
+
+canvas.pixels {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+canvas.snow {
+  z-index: 1145;
+}
+
+/* behind the text, or between the desktop and its windows */
+canvas.fireworks {
+  z-index: -1;
+}
+
+html:has(.desktop) canvas.fireworks {
+  z-index: 850;
+}
+
+canvas.fireworks.front {
+  z-index: 1145;
+}
+
+/* there's no room for a hat inside the drawing */
+.hats .px,
+.hats #duck {
+  overflow: visible;
+}
+
+.present {
+  position: fixed;
+  bottom: 0;
+  left: 28px;
+  z-index: 890;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+html:has(.desktop) .present {
+  bottom: 34px;
+}
+
+.present .px {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+.present:hover .px {
+  animation: shake 0.3s steps(1) infinite;
+}
+
+@keyframes shake {
+  0% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.present.opened {
+  max-width: calc(100vw - 56px);
+  margin: 0 0 40px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  color: var(--bg);
+  background: var(--bright);
+  cursor: default;
 }
 
 canvas.confetti {
@@ -653,6 +730,7 @@ html[data-bonk] main {
 @media (prefers-reduced-motion: reduce) {
   .poke,
   .poke.flying,
+  .present:hover .px,
   .cv-duck,
   .cv-duck .body > .px,
   .cv-duck .cone,
@@ -666,6 +744,11 @@ html[data-bonk] main {
 }
 
 @media (max-width: 620px) {
+  .present .px {
+    width: 48px;
+    height: 48px;
+  }
+
   .page {
     padding-top: 0.8rem;
   }

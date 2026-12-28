@@ -1,4 +1,5 @@
 import { go } from "../page/nav";
+import { today } from "../page/today";
 import { siteAngle } from "./spin";
 import {
   UNITS,
@@ -52,6 +53,7 @@ const HELP: [string, string][] = [
   ["singularity", "fall out of the screen. has sound, esc to skip"],
   ["theme <name>", THEMES.join(" | ")],
   ["theme custom", "pick your own colours (or: theme custom bg=#111 accent=#fc0)"],
+  ["date [mm-dd] [hh:mm:ss]", "today. or pretend it's another day. date reset to stop"],
   ["lore", "what this machine is"],
   ["logout", "end the guest session and erase it"],
 ];
@@ -123,6 +125,8 @@ export function run(raw: string, ctx: Ctx): Result {
       return theme(args);
     case "singularity":
       return singularity();
+    case "date":
+      return date(args);
     case "history":
       return history(args[0], ctx);
     case "logout":
@@ -174,6 +178,38 @@ function singularity(): Result {
       ask: "singularity",
     };
   return { lines: letGo() };
+}
+
+function date([day = "", time = "", ...rest]: string[]): Result {
+  const print = () =>
+    today().toLocaleString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+  if (!day) return { lines: out(print()) };
+  if (/^(reset|now|today)$/i.test(day)) {
+    set({ shift: 0 });
+    return { lines: dim("back to the real date.", print()) };
+  }
+  // 12-25 and 25/12 are the same day
+  const [a, b] = day.split(/[-/.]/).map(Number);
+  const [month, date] = a > 12 ? [b, a] : [a, b];
+  const [h, m, s = 0] = time ? time.split(":").map(Number) : [12, 0];
+  // the closest one, so 1 January is a few days away and not last winter
+  const year = new Date().getFullYear();
+  const at = [year - 1, year, year + 1]
+    .map((y) => new Date(y, month - 1, date, h, m, s))
+    .sort((x, y) => Math.abs(+x - Date.now()) - Math.abs(+y - Date.now()))[0];
+  const fine = at.getMonth() === month - 1 && at.getDate() === date && at.getHours() === h;
+  if (rest.length || !fine)
+    return { lines: err(`date: ${[day, time].join(" ").trim()}: not a date`, "usage: date 12-25") };
+  set({ shift: +at - Date.now() });
+  return { lines: dim(print(), "date reset to go back.") };
 }
 
 function pageFor(name: string) {

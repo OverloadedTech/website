@@ -1,9 +1,10 @@
 import { mountOs } from "./os";
 import { requestTerminal } from "./os/state";
 import { countAge } from "./page/age";
-import { birthday } from "./page/birthday";
+import { occasion } from "./page/occasion";
 import { creed } from "./page/creed";
 import { throwCone } from "./page/cv";
+import { watchHolidays } from "./page/holidays";
 import { startNav } from "./page/nav";
 import { poke, watchPond } from "./page/pond";
 
@@ -13,7 +14,7 @@ const embedded = new URLSearchParams(location.search).has("embed") || self !== t
 
 function onPage() {
   countAge();
-  birthday();
+  occasion();
   creed();
   if (embedded) {
     for (const a of document.querySelectorAll<HTMLAnchorElement>("a[href^='http']"))
@@ -37,3 +38,4 @@ mountOs(document.getElementById("os")!, embedded);
 if (!embedded) watchPond();
 startNav(onPage);
 onPage();
+if (!embedded) watchHolidays(occasion);

@@ -52,6 +52,8 @@ export type State = {
   // been to the desktop and back, shows the footer line
   cycled: boolean;
   wallpaper: string | null;
+  // how far the clock is from the real one, in ms. `date` in the terminal changes it
+  shift: number;
   // play money for Bloombread. paid is for all of them together
   bread: { cash: number; held: Record<string, { count: number; paid: number }> };
 };
@@ -84,6 +86,7 @@ const fresh = (): State => ({
   mobileOk: false,
   cycled: false,
   wallpaper: null,
+  shift: 0,
   bread: { cash: 10_000, held: {} },
 });
 

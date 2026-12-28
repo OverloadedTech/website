@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Duck, Icon } from "./icons";
+import { today } from "../page/today";
 import {
   closeWindow,
   focusWindow,
@@ -53,9 +54,9 @@ function newFile() {
 }
 
 function Clock() {
-  const [now, setNow] = useState(new Date());
+  const [now, setNow] = useState(today);
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 20_000);
+    const t = setInterval(() => setNow(today()), 20_000);
     return () => clearInterval(t);
   }, []);
   return (

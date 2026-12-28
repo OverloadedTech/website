@@ -27,6 +27,8 @@
   --ok: #7fcb78;
   --bad: #ff8272;
   --edge: #14171a;
+  --snow: #fff;
+  --snow-shade: #b9cbd8;
   --radius: 0;
   --sans: "B612", Verdana, "DejaVu Sans", sans-serif;
   --mono: "B612 Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
@@ -129,6 +131,8 @@
   --ok: #1f7a1f;
   --bad: #c01010;
   --edge: #6a6a6a;
+  --snow: #a9c8e2;
+  --snow-shade: #86aac8;
   color-scheme: light;
 }
 
@@ -160,6 +164,8 @@
   --sky: linear-gradient(#3aa5e0, #bfe9fa 62%, #a5dc7c 62%, #4fa93f);
   --gloss: linear-gradient(#fdffff, #cdeefb 49%, #8fd3f0 51%, #c9f1ff);
   --gloss-on: linear-gradient(#f0ffe6, #b5ec9a 49%, #6cc653 51%, #b9f09c);
+  --snow: #fff;
+  --snow-shade: #a5cfe4;
   color-scheme: light;
 }
 

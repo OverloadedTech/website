@@ -1,15 +1,21 @@
 import { age, isBirthday } from "./age";
+import { holidayNote } from "./holidays";
+import { calm } from "./holidays/pixels";
 
-// only on 18 August: a line under my name and five seconds of confetti
+// a line under my name on some days, and five seconds of confetti on 18 August
 
 const COLORS = ["#facb3c", "#f2803a", "#9dcdf7", "#ffffff"];
 
-export function birthday() {
-  const note = document.querySelector<HTMLElement>(".birthday");
-  if (!note || !isBirthday()) return;
-  note.textContent = `🎉 it's 18 August, which means it's my birthday: ${age()} today. thanks for stopping by.`;
-  note.hidden = false;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) confetti();
+export function occasion() {
+  const note = document.querySelector<HTMLElement>(".occasion");
+  if (!note) return;
+  const text = isBirthday()
+    ? `🎉 it's 18 August, which means it's my birthday: ${age()} today. thanks for stopping by.`
+    : (holidayNote() ?? "");
+  if (note.textContent === text) return;
+  note.textContent = text;
+  note.hidden = !text;
+  if (isBirthday() && !calm()) confetti();
 }
 
 function confetti() {

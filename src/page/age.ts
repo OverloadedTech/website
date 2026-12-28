@@ -1,11 +1,13 @@
 // the site went up in August 2021, just before I turned 13
 
-export function age(now = new Date()) {
+import { today } from "./today";
+
+export function age(now = today()) {
   const had = now.getMonth() > 7 || (now.getMonth() === 7 && now.getDate() >= 18);
   return now.getFullYear() - 2008 - (had ? 0 : 1);
 }
 
-export const isBirthday = (d = new Date()) => d.getMonth() === 7 && d.getDate() === 18;
+export const isBirthday = (d = today()) => d.getMonth() === 7 && d.getDate() === 18;
 
 // 18 -> 13 15 17 18, 30 -> 13 19 25 30
 export function jumps(real: number) {
