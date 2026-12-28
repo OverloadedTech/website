@@ -66,6 +66,19 @@ const ART: Record<string, string> = {
 ...#.##.#...
 ...######...
 ............`,
+  bread: `
+............
+..########..
+.#oooooooo#.
+#oooooooooo#
+#oooooooooo#
+.#oooooooo#.
+.#o#oo#oo##.
+.#oo##o##o#.
+.#oooooooo#.
+.#oooooooo#.
+.##########.
+............`,
   taskmgr: `
 ############
 #oooooooooo#

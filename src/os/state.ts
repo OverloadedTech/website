@@ -13,6 +13,7 @@ export type App =
   | "taskmgr"
   | "paint"
   | "geometry"
+  | "bread"
   | "manual"
   | "colours";
 export type SpinMode = "off" | "cw" | "ccw" | "frozen";
@@ -51,6 +52,8 @@ export type State = {
   // been to the desktop and back, shows the footer line
   cycled: boolean;
   wallpaper: string | null;
+  // play money for Bloombread. paid is for all of them together
+  bread: { cash: number; held: Record<string, { count: number; paid: number }> };
 };
 
 export const UNITS: Unit[] = [
@@ -81,6 +84,7 @@ const fresh = (): State => ({
   mobileOk: false,
   cycled: false,
   wallpaper: null,
+  bread: { cash: 10_000, held: {} },
 });
 
 let state = fresh();
@@ -140,6 +144,7 @@ const TITLES: Record<App, string> = {
   taskmgr: "task manager",
   paint: "paint",
   geometry: "geometry.gl",
+  bread: "Bloombread Terminal",
   manual: "manual",
   colours: "theme custom",
 };
@@ -153,6 +158,7 @@ const SIZES: Record<App, [number, number]> = {
   taskmgr: [560, 440],
   paint: [880, 640],
   geometry: [520, 520],
+  bread: [980, 660],
   manual: [720, 560],
   colours: [300, 280],
 };

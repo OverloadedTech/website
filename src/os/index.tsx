@@ -7,6 +7,7 @@ import { Geometry } from "./apps/Geometry";
 import { Paint } from "./apps/Paint";
 import { Doom } from "./apps/Doom";
 import { Colours, Kiosk, Manual, Mousepad, TaskManager } from "./apps/small";
+import { Bloombread } from "./bread/Bloombread";
 import { Desktop } from "./Desktop";
 import { DuckFight } from "./fight/DuckFight";
 import { Bsod, InceptionDuck, Mercy, MobileWarn, Rebuild, useIdleReset } from "./Overlays";
@@ -34,6 +35,8 @@ function App({ win }: { win: Win }) {
       return <Paint />;
     case "geometry":
       return <Geometry />;
+    case "bread":
+      return <Bloombread />;
     case "manual":
       return <Manual />;
     case "colours":

@@ -140,7 +140,7 @@ const MANUAL: [string, string[]][] = [
   [
     "what this is",
     [
-      "a normal personal site with a small desktop hiding behind it. it all runs in your browser, nothing gets installed or sent anywhere.",
+      "a normal personal site with a small desktop hiding behind it. it all runs in your browser and nothing gets installed. only the browser and Bloombread load things from other sites, and only while they're open.",
       "the site is drawn by a made up unit called lucazani.service. stop it and you see what's underneath.",
     ],
   ],
@@ -180,7 +180,16 @@ const MANUAL: [string, string[]][] = [
       "geometry.gl: drag to rotate, scroll to zoom, double click to reset.",
       "doom: shareware DOOM, the whole first episode. WASD to move, mouse or arrows to turn, click or F to fire, E or space to open doors, shift to run, `esc` for the menu and saved games. click outside the window to pause it.",
       "DOOM's engine is free software (GPL), its source is at `/doom/source.tar.gz`.",
+      "Bloombread Terminal: stocks, crypto, a chart and the news, with 10,000 fake bread to trade with. type a ticker like `nvda`, `buy 2`, `sell all`, or a number to open that headline. `help` has the rest.",
+      "Bloombread's prices are live from Kraken. what it has are tokenized stocks, so they're close to the real price but not the same. headlines are from GDELT, or Hacker News when GDELT is busy.",
       "task manager: units and open windows. you can kill the windows.",
+    ],
+  ],
+  [
+    "singularity",
+    [
+      "`singularity` in the terminal. watch it on the biggest screen you have, with sound.",
+      "it's about 14 seconds of falling, `esc` or a click gets you out.",
     ],
   ],
   [

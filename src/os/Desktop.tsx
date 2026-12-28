@@ -23,6 +23,7 @@ const APPS: Item[] = [
   { key: "taskmgr", label: "task manager", icon: "taskmgr", app: "taskmgr" },
   { key: "paint", label: "paint", icon: "paint", app: "paint" },
   { key: "geometry", label: "geometry.gl", icon: "geometry", app: "geometry" },
+  { key: "bread", label: "Bloombread", icon: "bread", app: "bread" },
   { key: "manual", label: "manual", icon: "manual", app: "manual" },
 ];
 

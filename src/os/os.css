@@ -1118,6 +1118,371 @@ a.btn:hover {
   background: #fff;
 }
 
+/* Bloombread. black and amber no matter the theme, or nobody gets the joke */
+
+.breadbox {
+  height: 100%;
+  container-type: inline-size;
+}
+
+.bread {
+  --amber: #ffa62b;
+  --dim: #b08d5a;
+  --rule: #3a2c17;
+  --up: #5fcf6b;
+  --down: #ff6a5c;
+  display: grid;
+  grid-template: auto auto minmax(150px, 1.25fr) minmax(110px, 1fr) auto / 218px 1fr 1.25fr;
+  grid-template-areas:
+    "ask ask ask"
+    "note note note"
+    "list chart chart"
+    "list wallet news"
+    "foot foot foot";
+  gap: 1px;
+  height: 100%;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--amber);
+  background: var(--rule);
+  color-scheme: dark;
+}
+
+.bread > * {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  background: #000;
+}
+
+.bread h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.bread .big {
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+.bread small,
+.bread .foot {
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+
+.bread .up {
+  color: var(--up);
+}
+
+.bread .down,
+.bread .bad {
+  color: var(--down);
+}
+
+.bread button {
+  padding: 1px 8px;
+  font: inherit;
+  color: var(--amber);
+  background: #20170a;
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.bread button:hover:not(:disabled) {
+  color: #000;
+  background: var(--amber);
+}
+
+.bread button:disabled {
+  color: #6d5a3d;
+  cursor: default;
+}
+
+.bread button.on {
+  color: #000;
+  background: var(--amber);
+}
+
+.bread :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.bread .ask {
+  grid-area: ask;
+  display: flex;
+  align-items: stretch;
+}
+
+.bread .ask .name {
+  padding: 5px 10px;
+  color: #000;
+  background: var(--amber);
+}
+
+.bread .ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  font: inherit;
+  text-transform: uppercase;
+  color: #fff;
+  background: #150e04;
+  border: 0;
+  outline: 0;
+  caret-color: var(--amber);
+}
+
+.bread .ask input::placeholder {
+  text-transform: none;
+  color: var(--dim);
+}
+
+/* theirs is green too, and says something else */
+.bread .ask button {
+  padding: 0 14px;
+  font-weight: 700;
+  color: #04180a;
+  background: var(--up);
+  border: 0;
+}
+
+.bread .note {
+  grid-area: note;
+  padding: 3px 10px;
+  color: var(--amber);
+}
+
+.bread .note.bad {
+  color: var(--down);
+}
+
+.bread .list {
+  grid-area: list;
+  overflow-y: auto;
+}
+
+.bread table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bread th,
+.bread td {
+  padding: 1px 0;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bread th {
+  text-align: left;
+}
+
+.bread .list td {
+  color: #fff;
+}
+
+.bread .list td:last-child {
+  padding: 0 10px 0 0;
+}
+
+.bread .list td.up {
+  color: var(--up);
+}
+
+.bread .list td.down {
+  color: var(--down);
+}
+
+.bread .list td.rose {
+  color: #000;
+  background: var(--up);
+}
+
+.bread .list td.fell {
+  color: #000;
+  background: var(--down);
+}
+
+.bread .list th button {
+  width: 100%;
+  padding: 2px 0 2px 10px;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+.bread .list tr {
+  cursor: pointer;
+}
+
+.bread .list tr:hover,
+.bread .list tr:hover button {
+  color: var(--amber);
+  background: #20170a;
+}
+
+.bread .list tr.here th button {
+  color: #000;
+  background: var(--amber);
+}
+
+.bread .chart {
+  grid-area: chart;
+  display: flex;
+  flex-direction: column;
+}
+
+.bread .head,
+.bread .nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: center;
+  padding: 5px 10px;
+}
+
+.bread .head h2 {
+  font-size: 1.05rem;
+  color: var(--amber);
+}
+
+.bread .nums {
+  color: var(--dim);
+}
+
+.bread .nums b {
+  font-weight: 400;
+  color: #fff;
+}
+
+.bread .spans,
+.bread .deal {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.bread .plot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.bread .plot canvas {
+  position: absolute;
+  inset: 0 0 0 10px;
+  width: calc(100% - 10px);
+  height: 100%;
+}
+
+.bread .plot p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  color: var(--dim);
+}
+
+.bread .wallet,
+.bread .news {
+  padding: 6px 10px;
+  overflow-y: auto;
+}
+
+.bread .wallet {
+  grid-area: wallet;
+}
+
+.bread .news {
+  grid-area: news;
+}
+
+.bread .news p {
+  margin: 6px 0;
+  color: var(--dim);
+}
+
+.bread .news ol {
+  margin: 4px 0 0;
+  padding-left: 3.4ch;
+}
+
+.bread .news li {
+  margin: 0 0 3px;
+}
+
+.bread .news li::marker {
+  color: var(--dim);
+}
+
+.bread .news a {
+  color: var(--amber);
+  text-decoration: none;
+}
+
+.bread .news a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.bread .foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  padding: 3px 10px;
+}
+
+.bread .foot a {
+  color: inherit;
+}
+
+.bread .foot .live {
+  color: var(--up);
+}
+
+.bread .foot .offline {
+  color: var(--down);
+}
+
+@container (max-width: 660px) {
+  .bread {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .bread > * {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .bread .ask {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .bread .ask input {
+    /* or phones zoom in */
+    font-size: 16px;
+  }
+
+  .bread .list {
+    max-height: 200px;
+  }
+
+  .bread .chart {
+    height: 320px;
+  }
+}
+
 /* the picture is only shown once there's something in it, so nothing blinks */
 
 .singularity {

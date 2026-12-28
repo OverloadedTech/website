@@ -36,6 +36,12 @@ npm run check   # typescript
   only exists in memory, a reload throws all of it away.
 - `src/os/fight/` is what happens when you stop duck.service: the rules and the
   picture (`game.ts`), the music (`techno.ts`) and the letters (`font.tsx`).
+- `src/os/singularity/` is the `singularity` command: `snapshot.ts` takes the picture
+  of the page, `timeline.ts` is where the camera is at every moment, `scene.ts` and
+  `shaders.ts` draw it, `sound.ts` is the sound.
+- `src/os/bread/` is the Bloombread Terminal. Prices come from Kraken's public
+  websocket and headlines from GDELT (Hacker News if that's busy), straight from the
+  visitor's browser. No server and no API keys. The money in it is fake.
 
 The kiosk and browser windows load the site with `?embed=1`, which keeps the OS
 from starting inside itself.
