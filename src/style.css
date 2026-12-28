@@ -417,14 +417,6 @@ footer p:first-child {
   gap: 0.4rem 1rem;
 }
 
-footer .creed {
-  display: none;
-}
-
-html.cycled footer .creed {
-  display: block;
-}
-
 footer .btn[aria-current] {
   color: var(--bright);
   border-color: var(--accent);

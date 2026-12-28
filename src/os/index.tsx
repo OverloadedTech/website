@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { useEffect } from "preact/hooks";
+import { creed } from "../page/creed";
 import { Browser } from "./apps/Browser";
 import { Geometry } from "./apps/Geometry";
 import { Paint } from "./apps/Paint";
@@ -96,7 +97,7 @@ function syncPage() {
     "term-open",
     s.wins.some((w) => w.app === "terminal" && !w.min),
   );
-  root.classList.toggle("cycled", s.cycled);
+  creed();
 }
 
 function spinSite() {

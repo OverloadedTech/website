@@ -2,6 +2,7 @@ import { mountOs } from "./os";
 import { requestTerminal } from "./os/state";
 import { countAge } from "./page/age";
 import { birthday } from "./page/birthday";
+import { creed } from "./page/creed";
 import { throwCone } from "./page/cv";
 import { startNav } from "./page/nav";
 import { poke, watchPond } from "./page/pond";
@@ -13,6 +14,7 @@ const embedded = new URLSearchParams(location.search).has("embed") || self !== t
 function onPage() {
   countAge();
   birthday();
+  creed();
   if (embedded) {
     for (const a of document.querySelectorAll<HTMLAnchorElement>("a[href^='http']"))
       a.target = "_blank";
