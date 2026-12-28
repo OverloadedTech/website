@@ -34,6 +34,8 @@ npm run check   # typescript
   reload (so an open terminal survives clicking around).
 - `src/os/` is the desktop, windows, terminal and apps, written with Preact. It
   only exists in memory, a reload throws all of it away.
+- `src/os/fight/` is what happens when you stop duck.service: the rules and the
+  picture (`game.ts`), the music (`techno.ts`) and the letters (`font.tsx`).
 
 The kiosk and browser windows load the site with `?embed=1`, which keeps the OS
 from starting inside itself.

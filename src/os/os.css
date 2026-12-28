@@ -1118,81 +1118,216 @@ a.btn:hover {
   background: #fff;
 }
 
-/* the duck fight */
+/* the duck fight. the picture is a canvas, everything you can press is under it */
 
 .duckfight {
+  --u: 2px;
+  --duck: #facb3c;
+  --beak: #f2803a;
   position: fixed;
   inset: 0;
   z-index: 5000;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  color: #ffe3b8;
+  background: #0d0403;
+  user-select: none;
+}
+
+.duckfight .stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: none;
+  touch-action: none;
+}
+
+.duckfight .stage canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
+
+.pix {
+  display: block;
+  flex: none;
+  shape-rendering: crispEdges;
+}
+
+.duckfight .messages {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: grid;
+  gap: calc(var(--u) * 3);
+  color: #ff5a36;
+  filter: drop-shadow(var(--u) var(--u) 0 #140506);
+  pointer-events: none;
+}
+
+.duckfight .messages .cmd {
+  color: #facb3c;
+}
+
+.statusbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  background: #4a4642 var(--stone) 0 0 / 192px 192px;
+  image-rendering: pixelated;
+  border-top: calc(var(--u) * 1.5) solid #85807a;
+  box-shadow: 0 calc(var(--u) * -1) 0 #140f0c;
+}
+
+.statusbar .panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 4) calc(var(--u) * 5);
+  border: var(--u) solid;
+  border-color: #6c6762 #23201d #23201d #6c6762;
+}
+
+.statusbar .big {
+  color: #ff3b22;
+  filter: drop-shadow(var(--u) var(--u) 0 #2b0604);
+}
+
+.statusbar .arms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 2);
+}
+
+.statusbar .score {
+  align-items: flex-start;
+}
+
+.statusbar .last {
+  align-items: stretch;
+}
+
+.statusbar .mug {
+  flex: none;
+  padding: 0 calc(var(--u) * 4);
+  background: #1c0a08;
+}
+
+.face {
+  display: block;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 37);
+  shape-rendering: crispEdges;
+}
+
+.face.p2 {
+  --duck: #ff4a2a;
+  --beak: #ffb02e;
+}
+
+.statusbar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  color: #d9d0c4;
+  background: #2b2623;
+  border: var(--u) solid;
+  border-color: #17130f #6c6762 #6c6762 #17130f;
+  cursor: pointer;
+}
+
+.statusbar .arms button {
+  justify-content: flex-start;
+}
+
+.statusbar button:hover {
+  color: #fff;
+}
+
+.statusbar button.on {
+  color: #facb3c;
+  background: #4a1208;
+}
+
+.statusbar .bread.on {
+  color: #1b0d06;
+  background: #facb3c;
+  border-color: #fff0b8 #8a6410 #8a6410 #fff0b8;
+}
+
+@media (min-width: 1500px) {
+  .duckfight {
+    --u: 3px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .statusbar .score {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .duckfight {
+    --u: 1.5px;
+  }
+
+  .statusbar {
+    flex-wrap: wrap;
+  }
+
+  .statusbar .panel {
+    flex: 1;
+  }
+
+  .statusbar .mug {
+    flex: none;
+  }
+
+  .statusbar .arms,
+  .statusbar .last {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
+  .statusbar .last {
+    flex-direction: row;
+  }
+
+  .statusbar .last button {
+    flex: 1;
+  }
+
+  .statusbar button {
+    min-height: 34px;
+  }
+}
+
+.duckfight.friends {
   align-items: center;
   justify-content: center;
   gap: 14px;
   padding: 16px;
-  overflow: hidden;
-  font-size: 0.95rem;
   text-align: center;
-  color: #ffe3b8;
-  background: #0d0403;
+  color: var(--desk-fg);
+  background: var(--desk);
+  user-select: auto;
 }
 
-.duckfight > * {
-  position: relative;
-}
-
-.duckfight p {
+.duckfight.friends p {
   max-width: 50ch;
   margin: 0;
 }
 
-.duckfight .small {
+.duckfight.friends .small {
   color: inherit;
-}
-
-.duckfight:not(.friends) .small {
-  padding: 1px 10px;
-  background: #0d0403;
-}
-
-.duckfight:not(.friends) .btn {
-  color: #ffe3b8;
-  background: #3a0f07;
-  border-color: #9f320c #1c0603 #1c0603 #9f320c;
-}
-
-.duckfight:not(.friends) .btn:hover,
-.duckfight:not(.friends) .btn.on {
-  color: #0d0403;
-  background: #facb3c;
-}
-
-.duckfight.hurt {
-  animation: shake-small 0.22s steps(1);
-}
-
-@keyframes shake-small {
-  25% {
-    transform: translate(8px, -8px);
-  }
-  50% {
-    transform: translate(-8px, 0);
-  }
-  75% {
-    transform: translate(0, 8px);
-  }
-}
-
-.duckfight .fire {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 38vh;
-  image-rendering: pixelated;
-}
-
-.duckfight .roam {
-  transition: transform 0.6s steps(8);
 }
 
 .big-duck {
@@ -1202,62 +1337,10 @@ a.btn:hover {
   animation: bob-big 1s steps(1) infinite;
 }
 
-.big-duck.hit {
-  filter: brightness(0) invert(1);
-}
-
 @keyframes bob-big {
   50% {
     transform: translateY(-10px);
   }
-}
-
-.duckfight .hp {
-  width: min(420px, 78vw);
-  font-size: 0.8rem;
-}
-
-.duckfight .hp > div:first-child {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-
-.duckfight .track {
-  height: 16px;
-  padding: 2px;
-  background: #0d0403;
-  border: 2px solid #ffe3b8;
-}
-
-.duckfight .track div {
-  height: 100%;
-  background: #facb3c;
-}
-
-.duckfight .log {
-  width: min(420px, 78vw);
-  min-height: 96px;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  line-height: 1.35;
-  text-align: left;
-}
-
-.duckfight .log .cmd {
-  color: #facb3c;
-}
-
-.duckfight .weapons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.duckfight.friends {
-  color: var(--desk-fg);
-  background: var(--desk);
 }
 
 /* the kiosk starting again: grey boxes first, then the real thing pops in from the top, like any

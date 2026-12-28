@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Fire } from "./Fire";
 import { Duck } from "./icons";
 import { spinStyle } from "./spin";
 import { dirty, requestTerminal, reset, set, useOs } from "./state";
@@ -26,105 +25,6 @@ export function Bsod() {
           reset now
         </button>
       </div>
-    </div>
-  );
-}
-
-const TAUNTS = [
-  "kill: (1) - Operation not permitted",
-  "duck.service: main process exited, code=exited, status=0/SUCCESS",
-  "duck.service: scheduled restart job, restart counter is at 2.",
-  "duck.service: start request repeated too quickly, ignoring.",
-  "duck.service: respawned as PID 1 (again)",
-  "duck.service: watchdog reset, health nominal",
-  "duck.service: quacked at the scheduler, priority raised",
-  "duck.service: still running.",
-];
-
-const WEAPONS = [
-  { cmd: "kill -9 1", dmg: 18, log: "sending SIGKILL to PID 1" },
-  { cmd: "systemctl stop", dmg: 26, log: "requesting unit stop via dbus" },
-  { cmd: "rm -rf /duck", dmg: 34, log: "unlinking /usr/lib/systemd/system/duck.service" },
-  { cmd: "unplug the rack", dmg: 55, log: "cutting power to rack A3" },
-];
-
-const wander = () => `translate(${(Math.random() - 0.5) * 68}vw, ${(Math.random() - 0.5) * 32}vh)`;
-
-// systemctl stop duck.service. she can't be stopped.
-export function DuckFight() {
-  const [hp, setHp] = useState(100);
-  const [tries, setTries] = useState(0);
-  const [hurt, setHurt] = useState(false);
-  const [friends, setFriends] = useState(false);
-  const [where, setWhere] = useState("none");
-  const [log, setLog] = useState(["duck.service: active (running) since boot"]);
-
-  // she heals, and she never stands still long enough to aim
-  useEffect(() => {
-    if (friends) return;
-    const heal = setInterval(() => setHp((v) => Math.min(100, v + 7)), 380);
-    const walk = setInterval(() => setWhere(wander()), 900);
-    return () => (clearInterval(heal), clearInterval(walk));
-  }, [friends]);
-
-  const hit = (w: (typeof WEAPONS)[number]) => {
-    const n = tries + 1;
-    setTries(n);
-    setHurt(true);
-    setTimeout(() => setHurt(false), 220);
-    setWhere(wander());
-    setHp((v) => Math.max(1, v - w.dmg));
-    setLog((l) => [...l, `$ ${w.cmd}`, w.log, TAUNTS[n % TAUNTS.length]].slice(-9));
-  };
-
-  if (friends) {
-    return (
-      <div class="duckfight friends">
-        <Duck class="big-duck" />
-        <p>she takes the bread.</p>
-        <p class="small">she got you out of the kiosk, so it's only fair. you're friends now.</p>
-        <button class="btn" onClick={() => set({ overlay: null })}>
-          go back
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div class={`duckfight${hurt ? " hurt" : ""}`}>
-      <Fire />
-      <div class="roam" style={{ transform: where }}>
-        <Duck class={hurt ? "big-duck hit" : "big-duck"} />
-      </div>
-      <div class="hp">
-        <div>
-          <span>duck.service (PID 1)</span>
-          <span>{hp}%</span>
-        </div>
-        <div class="track">
-          <div style={{ width: `${hp}%` }} />
-        </div>
-      </div>
-      <div class="log">
-        {log.map((l, i) => (
-          <div key={i} class={l.startsWith("$") ? "cmd" : ""}>
-            {l}
-          </div>
-        ))}
-      </div>
-      <div class="weapons">
-        {WEAPONS.map((w) => (
-          <button key={w.cmd} class="btn" onClick={() => hit(w)}>
-            {w.cmd}
-          </button>
-        ))}
-      </div>
-      <p class="small">
-        attempts: {tries}, kills: 0{tries >= 8 && ". maybe try something else"}
-      </p>
-      <button class={tries >= 4 ? "btn on" : "btn"} onClick={() => setFriends(true)}>
-        give it bread
-      </button>
     </div>
   );
 }

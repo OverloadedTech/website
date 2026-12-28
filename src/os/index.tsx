@@ -8,15 +8,8 @@ import { Paint } from "./apps/Paint";
 import { Doom } from "./apps/Doom";
 import { Colours, Kiosk, Manual, Mousepad, TaskManager } from "./apps/small";
 import { Desktop } from "./Desktop";
-import {
-  Bsod,
-  DuckFight,
-  InceptionDuck,
-  Mercy,
-  MobileWarn,
-  Rebuild,
-  useIdleReset,
-} from "./Overlays";
+import { DuckFight } from "./fight/DuckFight";
+import { Bsod, InceptionDuck, Mercy, MobileWarn, Rebuild, useIdleReset } from "./Overlays";
 import { spinStyle } from "./spin";
 import { get, refit, requestTerminal, subscribe, useOs, type Win } from "./state";
 import { Terminal } from "./Terminal";
