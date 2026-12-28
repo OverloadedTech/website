@@ -127,6 +127,8 @@ export function front(s: State) {
 }
 
 export const kioskOn = () => state.units["lucazani.service"];
+// the highest a window can go, below the top bar on the desktop
+const ceiling = () => (kioskOn() ? 0 : 38);
 export const isPhone = () => window.innerWidth < 760;
 
 const TITLES: Record<App, string> = {
@@ -173,7 +175,7 @@ export function openWindow(app: App, extra: Partial<Win> = {}) {
     app,
     title: TITLES[app],
     x: Math.max(12, vw - w - 40 - step),
-    y: Math.max(12, vh - h - 60 - step),
+    y: Math.max(ceiling() || 12, vh - h - 60 - step),
     w,
     h,
     z: s.topZ + 1,
@@ -264,7 +266,7 @@ export function refit() {
       w: width,
       h: height,
       x: Math.max(0, Math.min(w.x, vw - width)),
-      y: Math.max(0, Math.min(w.y, vh - height)),
+      y: Math.max(ceiling(), Math.min(w.y, vh - height)),
     };
   };
   set((s) => ({
