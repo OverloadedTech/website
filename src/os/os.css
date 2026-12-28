@@ -57,7 +57,8 @@ a.btn:hover {
   position: fixed;
   top: 40px;
   right: 12px;
-  z-index: 1100;
+  /* under the windows, on a phone it would cover their close button */
+  z-index: 900;
 }
 
 /* desktop */
