@@ -21,7 +21,7 @@ npm run check   # typescript
   is the title and description.
 - `site/blog/*.md` are the posts, same idea, plus `date` and `summary`. The file
   name is the URL.
-- `site/stuff/` is what the "index" button in the footer lists, see below.
+- `site/stuff/` is what the "index" link in the footer lists, see below.
 - `build.mjs` glues all that together into `dist/` and bundles `src/` with
   esbuild. No framework for the pages, they're just HTML.
 - `src/themes.css` has the colours of every theme. Yellow is for the duck and for

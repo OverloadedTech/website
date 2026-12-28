@@ -279,11 +279,6 @@ ol.posts li:has(time) p {
   grid-column: 2;
 }
 
-ol.posts:not(:has(li))::before {
-  content: "nothing here yet.";
-  color: var(--faint);
-}
-
 article .date {
   margin-bottom: 0.2rem;
   color: var(--faint);
@@ -310,15 +305,6 @@ footer p:first-child {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.4rem 1.2rem;
-}
-
-footer .btn {
-  margin-left: auto;
-}
-
-footer .btn[aria-current] {
-  color: var(--accent-ink);
-  background: var(--accent);
 }
 
 /* aero needs a sky, and glass to read on */
