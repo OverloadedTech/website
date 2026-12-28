@@ -55,6 +55,7 @@ function App({ win }: { win: Win }) {
 function Os() {
   const kiosk = useOs((s) => s.units["lucazani.service"]);
   const wins = useOs((s) => s.wins);
+  const stash = useOs((s) => s.stash);
   const overlay = useOs((s) => s.overlay);
   const booting = useOs((s) => s.booting);
 
@@ -70,11 +71,15 @@ function Os() {
     return () => removeEventListener("resize", onResize);
   }, []);
 
+  // the ones waiting behind the kiosk are only hidden, or they'd start over. always in the same
+  // order, because a page in a window reloads when its window moves around in the html
+  const all = [...wins, ...stash.map((w) => ({ ...w, min: true }))].sort((a, b) => a.id - b.id);
+
   return (
     <>
       {!kiosk && <Desktop />}
       <div class={kiosk ? "windows bare" : "windows"}>
-        {wins.map((w) => (
+        {all.map((w) => (
           <Window key={w.id} win={w}>
             <App win={w} />
           </Window>
