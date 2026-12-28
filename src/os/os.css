@@ -1118,6 +1118,20 @@ a.btn:hover {
   background: #fff;
 }
 
+/* the picture is only shown once there's something in it, so nothing blinks */
+
+.singularity {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+}
+
+.singularity canvas {
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
 /* the duck fight. the picture is a canvas, everything you can press is under it */
 
 .duckfight {

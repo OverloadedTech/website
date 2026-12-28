@@ -13,7 +13,7 @@ import {
 } from "./state";
 
 export type Line = { k: "in" | "out" | "err" | "dim"; t: string };
-export type Pending = null | "logout" | "light";
+export type Pending = null | "logout" | "light" | "singularity";
 export type Result = { lines: Line[]; clear?: boolean; close?: boolean; ask?: Pending };
 export type Ctx = { history: string[]; clearHistory: () => void };
 
@@ -49,6 +49,7 @@ const HELP: [string, string][] = [
   ["spin -f", "freeze it at the current angle"],
   ["spin stop", "stop and go back to normal"],
   ["spin -h", "the full list of spin flags"],
+  ["singularity", "fall out of the screen. has sound, esc to skip"],
   ["theme <name>", THEMES.join(" | ")],
   ["theme custom", "pick your own colours (or: theme custom bg=#111 accent=#fc0)"],
   ["lore", "what this machine is"],
@@ -120,6 +121,8 @@ export function run(raw: string, ctx: Ctx): Result {
       return spin(args);
     case "theme":
       return theme(args);
+    case "singularity":
+      return singularity();
     case "history":
       return history(args[0], ctx);
     case "logout":
@@ -149,7 +152,28 @@ export function answer(q: Pending, reply: string): Line[] {
     set({ theme: "light" });
     return dim("theme: light. eye folgoration accepted.");
   }
+  if (q === "singularity") {
+    if (!yes) return dim("staying here.");
+    return letGo();
+  }
   return [];
+}
+
+// the terminal has to be done printing before the picture is taken
+function letGo(): Line[] {
+  setTimeout(() => set({ overlay: "singularity" }), 80);
+  return dim("letting go.");
+}
+
+function singularity(): Result {
+  if (!document.createElement("canvas").getContext("webgl2"))
+    return { lines: err("singularity: this browser has no WebGL 2") };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return {
+      lines: out("this is 14 seconds of falling, and your system asks for less motion."),
+      ask: "singularity",
+    };
+  return { lines: letGo() };
 }
 
 function pageFor(name: string) {

@@ -16,7 +16,7 @@ export type App =
   | "manual"
   | "colours";
 export type SpinMode = "off" | "cw" | "ccw" | "frozen";
-export type Overlay = null | "bsod" | "duck" | "mercy" | "mobile";
+export type Overlay = null | "bsod" | "duck" | "mercy" | "mobile" | "singularity";
 
 export type Win = {
   id: number;
