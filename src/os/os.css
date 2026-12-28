@@ -1222,7 +1222,8 @@ a.btn:hover {
   background: var(--desk);
 }
 
-/* kiosk rebuild */
+/* the kiosk starting again: grey boxes first, then the real thing pops in from the top, like any
+   slow machine */
 
 .rebuild {
   position: fixed;
@@ -1234,101 +1235,29 @@ a.btn:hover {
   transform-origin: 50% 50%;
 }
 
-.rebuild::before {
+.rebuild .bit {
+  position: relative;
+  animation: show 1ms calc(var(--i) * 25ms) both;
+}
+
+.rebuild .bit::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 24px 24px;
-  opacity: 0.5;
-  transition: opacity 0.6s;
+  inset: 2px 0;
+  background: var(--bar);
+  outline: 2px solid var(--bg);
+  animation: show 1ms calc(700ms + var(--i) * 45ms) reverse both;
 }
 
-.rebuild .page {
-  position: relative;
+/* covers the bullet too */
+.rebuild li.bit::after {
+  left: -1.2rem;
 }
 
-.rebuild .bit {
-  border-radius: 2px;
-  animation: bar-in 0.3s calc(var(--i) * 25ms) both;
-}
-
-.rebuild.wire .bit {
-  background-color: var(--line);
-}
-
-.rebuild.wire .bit,
-.rebuild.wire .bit *,
-.rebuild.wire li::marker {
-  color: transparent !important;
-  text-decoration-color: transparent !important;
-}
-
-.rebuild.type .bit {
-  animation: type-in 0.5s calc(var(--i) * 45ms) steps(14) both;
-  transition: background-color 0.5s calc(var(--i) * 45ms);
-}
-
-@keyframes bar-in {
+/* 1ms so it's a cut, not a fade */
+@keyframes show {
   from {
     opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-@keyframes type-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.rebuild.settle::before,
-.rebuild.open::before {
-  opacity: 0;
-}
-
-.rebuild.settle .bit,
-.rebuild.open .bit {
-  animation: none;
-}
-
-.rebuild.open {
-  animation: open-up 0.6s ease-out forwards;
-}
-
-@keyframes open-up {
-  to {
-    opacity: 0;
-  }
-}
-
-.rebuild .sweep {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  background: var(--accent);
-  box-shadow: 0 0 12px var(--accent);
-  opacity: 0;
-}
-
-.rebuild.type .sweep {
-  animation: sweep 2.2s linear;
-}
-
-@keyframes sweep {
-  10%,
-  90% {
-    opacity: 0.8;
-  }
-  to {
-    transform: translateY(100vh);
   }
 }
 

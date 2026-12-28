@@ -187,7 +187,6 @@ const BITS =
 
 export function Rebuild() {
   const spin = useOs((s) => s.spin);
-  const [phase, setPhase] = useState("wire");
   const page = useRef<HTMLDivElement>(null);
   const [html] = useState(() => document.querySelector("#site .page")?.innerHTML ?? "");
   const [offset] = useState(() => scrollY);
@@ -197,23 +196,16 @@ export function Rebuild() {
       el.classList.add("bit");
       el.style.setProperty("--i", String(Math.min(i, 40)));
     });
-    const t = [
-      setTimeout(() => setPhase("type"), 780),
-      setTimeout(() => setPhase("settle"), 3000),
-      setTimeout(() => setPhase("open"), 3720),
-    ];
-    return () => t.forEach(clearTimeout);
   }, []);
 
   return (
-    <div class={`rebuild ${phase}`} style={spinStyle(spin)}>
+    <div class="rebuild" style={spinStyle(spin)}>
       <div
         class="page"
         ref={page}
         style={{ marginTop: -offset }}
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      <div class="sweep" />
     </div>
   );
 }

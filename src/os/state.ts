@@ -231,7 +231,7 @@ export function startKiosk() {
     wins: s.wins.filter((w) => w.app === "terminal"),
     stash: [...s.stash, ...s.wins.filter((w) => w.app !== "terminal" && w.app !== "kiosk")],
   }));
-  setTimeout(() => set({ booting: false }), 4300);
+  setTimeout(() => set({ booting: false }), 2700);
 }
 
 export const dirty = () =>
