@@ -198,8 +198,6 @@ export function Window({ win, children }: { win: Win; children: ComponentChildre
     addEventListener("pointercancel", up);
   };
 
-  if (win.min) return null;
-
   // terminals never spin: the way out has to stay still
   const turning = win.app !== "terminal" && spin.mode !== "off";
   const place = win.max
@@ -215,6 +213,8 @@ export function Window({ win, children }: { win: Win; children: ComponentChildre
     <div
       ref={el}
       class={`win${inFront ? " front" : ""}${win.max ? " max" : ""}`}
+      // still there while minimized, or it would forget everything in it
+      hidden={win.min}
       style={{ ...place, zIndex: win.z, ...(turning ? spinStyle(spin) : {}) }}
       onPointerDown={() => focusWindow(win.id)}
     >

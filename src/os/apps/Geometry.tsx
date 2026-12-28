@@ -126,10 +126,12 @@ export function Geometry() {
       const v = view.current;
       if (l.running && !v.held) t += ((now - last) / 1000) * l.speed;
       last = now;
+      raf = requestAnimationFrame(frame);
+      if (!el.clientWidth) return;
       if (built !== l.solid + l.colors.join()) build();
 
-      const w = el.clientWidth || 300;
-      const h = el.clientHeight || 300;
+      const w = el.clientWidth;
+      const h = el.clientHeight;
       el.width = w;
       el.height = h;
       gl.viewport(0, 0, w, h);
@@ -157,7 +159,6 @@ export function Geometry() {
       gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
       gl.vertexAttribPointer(cLoc, 3, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, count);
-      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
 

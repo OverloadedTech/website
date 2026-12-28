@@ -313,8 +313,10 @@ export function Desktop() {
           <button
             key={w.id}
             class={w.min ? "min" : w.id === active ? "front" : ""}
-            title="click to toggle, middle click to close"
-            onClick={() => (w.min ? focusWindow(w.id) : updateWindow(w.id, { min: true }))}
+            title="click to show or hide, middle click to close"
+            onClick={() =>
+              w.id === active ? updateWindow(w.id, { min: true }) : focusWindow(w.id)
+            }
             onAuxClick={(e) => e.button === 1 && closeWindow(w.id)}
           >
             {w.title}
