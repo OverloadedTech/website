@@ -53,14 +53,6 @@ a.btn:hover {
   cursor: default;
 }
 
-.btn.float {
-  position: fixed;
-  top: 40px;
-  right: 12px;
-  /* under the windows, on a phone it would cover their close button */
-  z-index: 900;
-}
-
 .held iframe {
   pointer-events: none;
 }

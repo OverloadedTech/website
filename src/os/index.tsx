@@ -21,7 +21,7 @@ import {
 } from "./Overlays";
 import { Singularity } from "./singularity/Singularity";
 import { spinStyle } from "./spin";
-import { get, refit, requestTerminal, subscribe, useOs, type Win } from "./state";
+import { get, refit, subscribe, useOs, type Win } from "./state";
 import { Terminal } from "./Terminal";
 import { Window } from "./Window";
 
@@ -80,11 +80,6 @@ function Os() {
           </Window>
         ))}
       </div>
-      {!kiosk && !wins.some((w) => w.app === "terminal") && (
-        <button class="btn float" onClick={requestTerminal}>
-          terminal
-        </button>
-      )}
       {booting && <Rebuild />}
       {overlay === "duck" && <DuckFight />}
       {overlay === "singularity" && <Singularity />}
