@@ -18,7 +18,8 @@ npm run check   # typescript
 
 - `site/layout.html` is the shell every page goes into.
 - `site/pages/*.html` are the pages. The bit between the `---` lines at the top
-  is the title and description.
+  is the title and description. The build adds " - Luca Zani" to every title except
+  the homepage's.
 - `site/blog/*.md` are the posts, same idea, plus `date` and `summary`. The file
   name is the URL.
 - `site/stuff/` is what the "index" link in the footer lists, see below.

@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { useEffect } from "preact/hooks";
 import { creed } from "../page/creed";
+import { title } from "../page/title";
 import { Browser } from "./apps/Browser";
 import { Geometry } from "./apps/Geometry";
 import { Paint } from "./apps/Paint";
@@ -99,6 +100,7 @@ function syncPage() {
     s.wins.some((w) => w.app === "terminal" && !w.min),
   );
   creed();
+  title();
 }
 
 function spinSite() {
@@ -122,6 +124,8 @@ export function mountOs(el: HTMLElement, embedded: boolean) {
       s.theme !== last.theme ||
       s.custom !== last.custom ||
       s.wins !== last.wins ||
+      s.units !== last.units ||
+      s.overlay !== last.overlay ||
       s.cycled !== last.cycled
     )
       syncPage();

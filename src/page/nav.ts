@@ -1,5 +1,7 @@
 // swap pages without a reload so the terminal survives
 
+import { title } from "./title";
+
 let onPage = () => {};
 
 export function startNav(callback: () => void) {
@@ -50,7 +52,7 @@ async function load(href: string, push: boolean) {
   }
 
   current.replaceWith(next);
-  document.title = doc.title;
+  title(doc.title);
   if (push) history.pushState(null, "", finalUrl.href);
   shown = location.pathname;
 

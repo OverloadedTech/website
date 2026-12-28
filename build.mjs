@@ -70,7 +70,7 @@ async function renderPage(layout, { path, title, description, body, type = "webs
   }).join("\n        ");
 
   const html = layout
-    .replaceAll("{{title}}", esc(title))
+    .replaceAll("{{title}}", esc(path === "/" ? title : `${title} - Luca Zani`))
     .replaceAll("{{description}}", esc(description ?? ""))
     .replaceAll("{{type}}", type)
     .replaceAll("{{v}}", assetVersion)
@@ -151,7 +151,7 @@ async function buildPages() {
   for (const p of posts) {
     await renderPage(layout, {
       path: `/blog/${p.slug}/`,
-      title: `${p.title} - Luca Zani`,
+      title: p.title,
       description: p.summary,
       type: "article",
       body: `
@@ -177,7 +177,7 @@ async function buildPages() {
 
   await renderPage(layout, {
     path: "/blog/",
-    title: "Blog - Luca Zani",
+    title: "Blog",
     description: "Posts about BananaWiki, the duck, and whatever else I'm building.",
     body: `
 <h1>Blog</h1>
