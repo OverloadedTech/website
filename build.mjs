@@ -199,6 +199,7 @@ const esbuildOptions = {
   sourcemap: DEV,
   jsx: "automatic",
   jsxImportSource: "preact",
+  external: ["/fonts/*"],
   logLevel: "warning",
 };
 
@@ -222,6 +223,7 @@ const TYPES = {
   ".mjs": "text/javascript",
   ".json": "application/json",
   ".wasm": "application/wasm",
+  ".woff2": "font/woff2",
   ".css": "text/css",
   ".png": "image/png",
   ".svg": "image/svg+xml",

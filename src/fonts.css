@@ -1,0 +1,22 @@
+/* B612, drawn for the screens in Airbus cockpits. free software, licence in public/fonts */
+
+@font-face {
+  font-family: "B612";
+  src: url("/fonts/b612.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "B612";
+  src: url("/fonts/b612-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "B612 Mono";
+  src: url("/fonts/b612-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
