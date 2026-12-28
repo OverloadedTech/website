@@ -17,17 +17,13 @@ export function Bsod() {
     <div class="bsod">
       <div>
         <h2>:( the host lost its network</h2>
+        <p>you stopped networking.service, and without it nothing can load.</p>
         <p>
-          networking.service was stopped by user <b>guest</b>. everything this machine shows arrives
-          over that unit, so there is nothing left to show.
-        </p>
-        <p>
-          the machine will be reimaged in <b>{left}</b> seconds. the guest session will not survive
-          it.
+          everything resets in <b>{left}</b> seconds.
         </p>
         <p class="code">STOP CODE: DUCK_WAS_RIGHT</p>
         <button class="btn" onClick={reset}>
-          reimage now
+          reset now
         </button>
       </div>
     </div>
@@ -85,13 +81,10 @@ export function DuckFight() {
     return (
       <div class="duckfight friends">
         <Duck class="big-duck" />
-        <p>she takes the bread. no hurry, no grudge.</p>
-        <p class="small">
-          she is the one who opened the door out of the kiosk in the first place. a fair trade: a
-          slice of bread for an escape route. duck.service stays up, and you two are friends now.
-        </p>
+        <p>she takes the bread.</p>
+        <p class="small">she got you out of the kiosk, so it's only fair. you're friends now.</p>
         <button class="btn" onClick={() => set({ overlay: null })}>
-          go back, on good terms
+          go back
         </button>
       </div>
     );
@@ -127,7 +120,7 @@ export function DuckFight() {
         ))}
       </div>
       <p class="small">
-        attempts: {tries} - kills: 0{tries >= 8 && " - the duck is not tired."}
+        attempts: {tries}, kills: 0{tries >= 8 && ". maybe try something else"}
       </p>
       <button class={tries >= 4 ? "btn on" : "btn"} onClick={() => setFriends(true)}>
         give it bread
@@ -141,8 +134,7 @@ export function Mercy() {
     <div class="modal">
       <div>
         <p>
-          <b>mercy.</b> ten windows is enough. this whole thing is 80-odd kilobytes of JavaScript in
-          a browser tab, not a workstation.
+          <b>ten windows is enough.</b> this is a browser tab.
         </p>
         <p class="small">close something first.</p>
         <button class="btn" onClick={() => set({ overlay: null })}>
@@ -158,8 +150,8 @@ export function MobileWarn() {
     <div class="modal">
       <div>
         <p>
-          <b>this is a desktop toy.</b> draggable windows, a terminal and DOOM on a phone screen
-          will be cramped.
+          <b>this is made for a computer.</b> on a phone everything is really small, and DOOM needs
+          a keyboard.
         </p>
         <p class="small">it still works if you want to try.</p>
         <p>
@@ -233,9 +225,9 @@ export function useIdleReset() {
 }
 
 const INCEPTION = [
-  "hey. hey. you are inside a browser, inside a desktop, inside this site.",
-  "opening the escape terminal in here would be an inception. we do not do that.",
-  "one layer of me is plenty. go escape from the real page.",
+  "hey. you're already in a browser, on a desktop, inside this site.",
+  "if I open another terminal in here it's inception.",
+  "go back to the real page and escape from there.",
 ];
 
 // inside the kiosk/browser frames the escape hatch doesn't nest

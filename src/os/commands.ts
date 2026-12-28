@@ -43,11 +43,11 @@ const HELP: [string, string][] = [
   ["systemctl status <unit>", "report the state of a unit"],
   ["systemctl start <unit>", "bring a unit up"],
   ["systemctl stop <unit>", "bring a unit down"],
-  ["spin", "rotate the whole page. run it again to stand it back up"],
+  ["spin", "rotate the whole page. run it again to stop"],
   ["spin -r", "same, counter clockwise"],
   ["spin -s <sec>", "seconds per turn (0.15-60). default 2. works while spinning"],
   ["spin -f", "freeze it at the current angle"],
-  ["spin stop", "stand it back up from any state"],
+  ["spin stop", "stop and go back to normal"],
   ["spin -h", "the full list of spin flags"],
   ["theme <name>", THEMES.join(" | ")],
   ["theme custom", "pick your own colours (or: theme custom bg=#111 accent=#fc0)"],
@@ -56,19 +56,17 @@ const HELP: [string, string][] = [
 ];
 
 const LORE = [
-  "this host runs one application in kiosk mode.",
+  "this machine runs one app in kiosk mode.",
   "",
-  "lucazani.service is that application. it draws the site, it takes the whole",
-  "screen, and it is the reason you cannot see anything else. it is the lock.",
+  "lucazani.service is that app. it draws the site and covers the whole screen,",
+  "so you can't see what's under it.",
   "",
-  "duck.service is not part of the image. nobody deployed it. it starts on boot",
-  "anyway and it has never once failed. the duck handed you this terminal, which",
-  "was not hers to hand over. she is a friend, whatever the unit file implies.",
+  "duck.service isn't supposed to be here. nobody installed it, but it starts",
+  "every time anyway. she gave you this terminal, so be nice to her.",
   "",
-  "networking.service is what keeps the pages arriving. treat it accordingly.",
+  "networking.service is what loads the pages. don't stop it.",
   "",
-  "there is more of this machine than what is currently on screen. the way to see",
-  "it is not written down anywhere. go and look.",
+  "there's more on this machine than what you see now. go and look.",
 ];
 
 function help() {
@@ -82,7 +80,7 @@ function help() {
     "",
     ...rows,
     "",
-    "commands are case insensitive and may be prefixed with sudo.",
+    "upper and lower case are the same, and so is sudo.",
   );
 }
 
@@ -108,7 +106,7 @@ export function run(raw: string, ctx: Ctx): Result {
       return { lines: out(PAGES.map((p) => p[0]).join("   ")) };
     case "cd":
       return {
-        lines: err(`cd: ${args[0] ?? "/"}: permission denied`, "this session is confined."),
+        lines: err(`cd: ${args[0] ?? "/"}: permission denied`),
       };
     case "whoami":
       return { lines: out("guest") };
@@ -127,10 +125,10 @@ export function run(raw: string, ctx: Ctx): Result {
     case "logout":
       return {
         lines: out(
-          "this deletes the guest user and everything recorded under it:",
+          "this deletes the guest user and everything you did:",
           "  open windows, terminal history, desktop files and icon positions,",
           "  unit states and the current theme.",
-          "the machine will come back up as if you had never been here.",
+          "everything goes back to how it was when you came in.",
         ),
         ask: "logout",
       };
@@ -142,12 +140,12 @@ export function run(raw: string, ctx: Ctx): Result {
 export function answer(q: Pending, reply: string): Line[] {
   const yes = /^y(es)?$/i.test(reply.trim());
   if (q === "logout") {
-    if (!yes) return dim("aborted. you are still guest.");
+    if (!yes) return dim("ok, not logging out.");
     setTimeout(reset, 60);
     return dim("session closed. guest deleted.");
   }
   if (q === "light") {
-    if (!yes) return dim("wise. staying dark.");
+    if (!yes) return dim("good choice.");
     set({ theme: "light" });
     return dim("theme: light. eye folgoration accepted.");
   }
@@ -171,7 +169,7 @@ function open(name?: string): Result {
   if (!kioskOn()) {
     openWindow("browser", { url: path, title: `browser - ${label}` });
     return {
-      lines: dim(`lucazani.service is not running; ${label} handed to the browser instead.`),
+      lines: dim(`lucazani.service isn't running, opening ${label} in the browser.`),
     };
   }
   if (location.pathname === path) return { lines: err(`open: ${label}: already on this page`) };
@@ -291,25 +289,25 @@ function systemctl(args: string[]): Result {
 
 const SPIN_USAGE = "usage: spin [-r] [-s <seconds-per-turn>] [-f] [stop] [-h]";
 const SPIN_HELP = [
-  "spin - rotate the entire machine. nothing reloads, nothing is lost.",
+  "spin - rotate the whole page. nothing gets reloaded.",
   "",
-  "  spin           start spinning clockwise, or stand it back up if not upright",
+  "  spin           start spinning clockwise, or stop if it already is",
   "  spin -r        spin counter clockwise",
   "  spin -s 0.5    set seconds per turn (0.15 - 60, default 2)",
   "  spin -r -s 8   flags combine",
-  "  spin -f        freeze at the current angle and leave it there",
-  "  spin stop      always upright again, from any state",
+  "  spin -f        freeze at the current angle",
+  "  spin stop      stop and go back to normal",
   "  spin -h        this text",
   "",
-  "the site and every window turn together, and dragging still goes where you",
-  "point. the terminal stays upright on purpose: the way out never spins.",
+  "the site and the windows spin together and you can still drag them.",
+  "the terminal doesn't spin, so you can always stop it.",
 ];
 
 function spin(args: string[]): Result {
   const now = get().spin;
   const upright = (): Result => {
     set({ spin: { ...now, mode: "off", angle: 0 } });
-    return { lines: dim("upright. nothing was reloaded.") };
+    return { lines: dim("back to normal.") };
   };
 
   let reverse = false;
@@ -325,12 +323,11 @@ function spin(args: string[]): Result {
       if (now.mode === "off") return { lines: err("spin: nothing is spinning") };
       return upright();
     } else if (a === "-f") {
-      if (now.mode === "frozen")
-        return { lines: err("spin: -f: already frozen", "spin to stand it back up.") };
+      if (now.mode === "frozen") return { lines: err("spin: -f: already frozen", "spin to stop.") };
       if (now.mode === "off") return { lines: err("spin: -f: nothing is spinning", "bad usage.") };
       const angle = siteAngle();
       set({ spin: { ...now, mode: "frozen", angle } });
-      return { lines: dim(`stopped at ${angle.toFixed(1)}°. everything still works. mostly.`) };
+      return { lines: dim(`stopped at ${angle.toFixed(1)}°.`) };
     } else {
       // -s 3, --speed 3 and -s3 all work
       const raw =
@@ -374,7 +371,7 @@ function theme(args: string[]): Result {
   if (!THEMES.includes(name as Theme)) return { lines: err(`theme: ${name}: no such theme`, list) };
   if (s.theme === name) return { lines: err(`theme: ${name} is already applied`) };
   if (name === "light") {
-    return { lines: out("light mode. this will forcibly illuminate your retinas."), ask: "light" };
+    return { lines: out("light mode. this will burn your eyes."), ask: "light" };
   }
   set({ theme: name as Theme });
   return { lines: dim(`theme: ${name}`) };

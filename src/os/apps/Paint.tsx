@@ -390,7 +390,7 @@ export function Paint() {
         </button>
         <button
           class="btn"
-          title="hang this drawing on the desktop until the page reloads"
+          title="use this drawing as the wallpaper until you reload"
           onClick={() => {
             set({ wallpaper: canvas.current!.toDataURL("image/png") });
             setStatus("set as desktop (clears on reload)");
