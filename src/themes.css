@@ -1,0 +1,181 @@
+/* --accent is the duck's yellow. it also marks where you are: the current page, the window in
+   front, the text cursor. links are never yellow. */
+
+/* the paint on a ticket machine */
+:root {
+  --bg: #2c3135;
+  --fg: #dfe2df;
+  --bright: #fff;
+  --muted: #a9b1b4;
+  --faint: #929b9f;
+  --line: #515a5f;
+  --accent: #facb3c;
+  --accent-ink: #1b1e20;
+  --accent-2: #f2803a;
+  --link: #9dcdf7;
+  --visited: #cdb7f2;
+  --panel: #373d42;
+  --bar: #495056;
+  --field: #212528;
+  --desk: #2f5880;
+  --desk-fg: #fff;
+  --term-bg: #15181a;
+  --term-fg: #d9dcd9;
+  --term-accent: var(--accent);
+  --ok: #7fcb78;
+  --bad: #ff8272;
+  --edge: #14171a;
+  --radius: 0;
+  --sans: "B612", Verdana, "DejaVu Sans", sans-serif;
+  --mono: "B612 Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  color-scheme: dark;
+}
+
+/* a circuit board: solder mask, white print, gold pads, a bit of copper */
+[data-theme="green"] {
+  --bg: #0c4a31;
+  --fg: #e0eee3;
+  --bright: #fff;
+  --muted: #a6cbb4;
+  --faint: #8bb79d;
+  --line: #2f7354;
+  --accent: #e9bd55;
+  --accent-ink: #17220f;
+  --accent-2: #e3935f;
+  --link: #f4d792;
+  --visited: #d3c9a0;
+  --panel: #125a3d;
+  --bar: #1c6b4a;
+  --field: #07341f;
+  --desk: #07341f;
+  --desk-fg: #e0eee3;
+  --term-bg: #04210f;
+  --term-fg: #d5ead9;
+  --edge: #021a0c;
+}
+
+/* evil */
+[data-theme="red"] {
+  --bg: #560c14;
+  --fg: #ffe3da;
+  --bright: #fff;
+  --muted: #eaaea3;
+  --faint: #d0887f;
+  --line: #8c2c30;
+  --accent: #ff5a36;
+  --accent-ink: #1f0205;
+  --accent-2: #ffb02e;
+  --link: #ffbf9e;
+  --visited: #f0a6c0;
+  --panel: #681119;
+  --bar: #7e1a21;
+  --field: #350509;
+  --desk: #1c0205;
+  --desk-fg: #ffe3da;
+  --term-bg: #160103;
+  --term-fg: #ffd6cb;
+  --bad: #ffd02e;
+  --edge: #160103;
+}
+
+/* a blueprint */
+[data-theme="cyan"] {
+  --bg: #124267;
+  --fg: #e6f1f7;
+  --bright: #fff;
+  --muted: #abcce0;
+  --faint: #89b1ca;
+  --line: #3f7299;
+  --accent: #a6ecf7;
+  --accent-ink: #0a2b45;
+  --accent-2: #ffc48f;
+  --link: #a6ecf7;
+  --visited: #c3ccff;
+  --panel: #185079;
+  --bar: #20618f;
+  --field: #0b2f4b;
+  --desk: #0b2f4b;
+  --desk-fg: #e6f1f7;
+  --term-bg: #071f33;
+  --term-fg: #d9ebf5;
+  --edge: #051726;
+}
+
+/* you were warned */
+[data-theme="light"] {
+  --bg: #fff;
+  --fg: #1a1a1a;
+  --bright: #000;
+  --muted: #555;
+  --faint: #6f6f6f;
+  --line: #b4b4b4;
+  --accent: #ffd000;
+  --accent-ink: #000;
+  --accent-2: #d9480f;
+  --link: #0000ee;
+  --visited: #551a8b;
+  --panel: #ededed;
+  --bar: #d9d9d9;
+  --field: #fff;
+  --desk: #336698;
+  --term-bg: #fff;
+  --term-fg: #1a1a1a;
+  --term-accent: #0000ee;
+  --ok: #1f7a1f;
+  --bad: #c01010;
+  --edge: #6a6a6a;
+  color-scheme: light;
+}
+
+/* 2007 */
+[data-theme="aero"] {
+  --bg: #e9f7fd;
+  --fg: #0d3346;
+  --bright: #001c2b;
+  --muted: #3c6478;
+  --faint: #4f7386;
+  --line: #9fcfe2;
+  --accent: #58b947;
+  --accent-ink: #052a10;
+  --accent-2: #d9480f;
+  --link: #0061b0;
+  --visited: #6a3fa0;
+  --panel: #f2fbff;
+  --bar: #cdeaf6;
+  --field: #fff;
+  --desk: #2f9bd8;
+  --term-bg: #f7fdff;
+  --term-fg: #0d3346;
+  --term-accent: #0061b0;
+  --ok: #2c8a2c;
+  --bad: #c01010;
+  --edge: #5aa6c6;
+  --radius: 8px;
+  --sky: linear-gradient(#3aa5e0, #bfe9fa 62%, #a5dc7c 62%, #4fa93f);
+  --gloss: linear-gradient(#fdffff, #cdeefb 49%, #8fd3f0 51%, #c9f1ff);
+  --gloss-on: linear-gradient(#f0ffe6, #b5ec9a 49%, #6cc653 51%, #b9f09c);
+  color-scheme: light;
+}
+
+/* theme custom, four colours and the rest is mixed from them */
+[data-theme="custom"] {
+  --bg: var(--c-bg);
+  --fg: var(--c-fg);
+  --bright: var(--c-fg);
+  --muted: color-mix(in srgb, var(--c-fg) 70%, var(--c-bg));
+  --faint: color-mix(in srgb, var(--c-fg) 55%, var(--c-bg));
+  --line: color-mix(in srgb, var(--c-fg) 22%, var(--c-bg));
+  --accent: var(--c-accent);
+  --accent-ink: var(--c-bg);
+  --accent-2: var(--c-accent);
+  --link: color-mix(in srgb, var(--c-accent) 60%, var(--c-fg));
+  --visited: var(--muted);
+  --panel: var(--c-panel);
+  --bar: color-mix(in srgb, var(--c-panel) 85%, var(--c-fg));
+  --field: color-mix(in srgb, var(--c-bg) 80%, #000);
+  --desk: color-mix(in srgb, var(--c-bg) 70%, #000);
+  --desk-fg: var(--c-fg);
+  --term-bg: color-mix(in srgb, var(--c-bg) 60%, #000);
+  --term-fg: var(--c-fg);
+  --edge: color-mix(in srgb, var(--c-bg) 50%, #000);
+}

@@ -62,7 +62,7 @@ export const UNITS: Unit[] = [
 
 const fresh = (): State => ({
   theme: "default",
-  custom: { bg: "#121110", fg: "#d4cfc3", accent: "#f0bf4c", panel: "#1a1917" },
+  custom: { bg: "#2c3135", fg: "#dfe2df", accent: "#facb3c", panel: "#373d42" },
   units: {
     "lucazani.service": true,
     "duck.service": true,
