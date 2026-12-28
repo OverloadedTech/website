@@ -259,7 +259,7 @@ export function InceptionDuck() {
   if (!on) return null;
   return (
     <div class="flyby" key={count} role="status">
-      <div class="say">{INCEPTION[(count - 1) % INCEPTION.length]}</div>
+      <div class="say-box">{INCEPTION[(count - 1) % INCEPTION.length]}</div>
       <Duck />
     </div>
   );

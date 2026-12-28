@@ -1270,28 +1270,18 @@ a.btn:hover {
   z-index: 9999;
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 16px;
   pointer-events: none;
-  animation: fly-in 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: fly-in 0.8s steps(10) both;
 }
 
 .flyby .px {
-  animation: flap-wings 0.42s ease-in-out infinite alternate;
+  animation: bob 1s steps(1) infinite;
 }
 
 @keyframes fly-in {
   from {
-    transform: translate(60vw, -35vh) rotate(-14deg);
-    opacity: 0;
-  }
-}
-
-@keyframes flap-wings {
-  from {
-    transform: rotate(-2deg);
-  }
-  to {
-    transform: translateY(-5px) rotate(2deg);
+    transform: translate(60vw, -35vh);
   }
 }
 

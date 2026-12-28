@@ -342,7 +342,6 @@ footer .btn[aria-current] {
   color: var(--faint);
   text-decoration: line-through;
   transform: rotate(-9deg);
-  animation: pop-in 0.25s ease-out;
 }
 
 .age span:nth-child(even) {
@@ -358,16 +357,11 @@ footer .btn[aria-current] {
   transform: none;
 }
 
-@keyframes pop-in {
-  from {
-    opacity: 0;
-  }
-}
-
 .birthday {
   display: inline-block;
-  padding: 0.4rem 0.6rem;
-  border: 1px dashed currentColor;
+  padding: 0.4rem 0.7rem;
+  color: var(--accent-ink);
+  background: var(--accent);
 }
 
 canvas.confetti {
@@ -379,7 +373,37 @@ canvas.confetti {
   z-index: 9999;
 }
 
-/* cv duck */
+/* what the ducks say */
+
+.say-box,
+.pond .bubble {
+  position: relative;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--bg);
+  background: var(--bright);
+}
+
+.say-box::after,
+.pond .bubble::before {
+  content: "";
+  position: absolute;
+  bottom: 12px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+}
+
+.say-box::after {
+  right: -8px;
+}
+
+.pond .bubble::before {
+  left: -8px;
+}
+
+/* cv duck. she moves like a sprite: a few poses, nothing in between */
 
 .cone-layer {
   position: fixed;
@@ -393,23 +417,15 @@ canvas.confetti {
   position: absolute;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 16px;
   transform-origin: 100% 0;
   animation:
-    duck-pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both,
-    duck-pop 0.45s 5.5s ease-in reverse forwards;
+    duck-pop 0.25s steps(4) both,
+    duck-pop 0.25s 5.7s steps(4) reverse forwards;
 }
 
-.cv-duck .say,
-.flyby .say {
-  max-width: 260px;
-  padding: 8px 10px;
-  font-size: 0.75rem;
-  line-height: 1.45;
-  color: var(--fg);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+.say-box {
+  max-width: 280px;
 }
 
 .cv-duck .body {
@@ -425,60 +441,67 @@ canvas.confetti {
 
 .cv-duck .body > .px {
   transform-origin: 60% 100%;
-  animation: wind-up 1.5s ease-in-out both;
+  animation: wind-up 1.5s steps(1) both;
 }
 
 .cv-duck .cone {
   position: absolute;
   left: 14px;
   top: -28px;
-  animation: cone-throw 1.5s linear both;
+  animation: cone-throw 1.5s steps(1) both;
 }
 
 .cv-duck .cone .px {
-  display: block;
   width: 32px;
   height: 32px;
 }
 
 @keyframes duck-pop {
   from {
-    transform: translateY(-34px) scale(0.3);
-    opacity: 0;
+    transform: scale(0);
   }
 }
 
 @keyframes wind-up {
-  0%,
-  42%,
-  100% {
-    transform: none;
+  42% {
+    transform: rotate(8deg);
+  }
+  52% {
+    transform: rotate(16deg);
   }
   62% {
-    transform: rotate(14deg) translateY(1px);
+    transform: rotate(-16deg);
   }
-  78% {
-    transform: rotate(-16deg) translateY(-3px);
+  80% {
+    transform: none;
   }
 }
 
+/* straight at the screen */
 @keyframes cone-throw {
-  0%,
   42% {
-    transform: rotate(-8deg);
-    animation-timing-function: ease-in-out;
+    transform: translate(8px, 0) rotate(8deg);
+  }
+  52% {
+    transform: translate(16px, 4px) rotate(16deg);
   }
   62% {
-    transform: translate(14px, -6px) rotate(24deg) scale(1.05);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    animation-timing-function: steps(3);
   }
-  96% {
-    transform: translate(var(--dx), var(--dy)) rotate(-372deg) scale(26);
-    opacity: 1;
+  74% {
+    transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.35)) rotate(-120deg) scale(4);
+    animation-timing-function: steps(3);
+  }
+  86% {
+    transform: translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.7)) rotate(-240deg) scale(12);
+    animation-timing-function: steps(3);
+  }
+  97% {
+    transform: translate(var(--dx), var(--dy)) rotate(-360deg) scale(30);
   }
   100% {
-    transform: translate(var(--dx), var(--dy)) rotate(-372deg) scale(30);
-    opacity: 0;
+    transform: scale(0);
   }
 }
 
@@ -487,45 +510,46 @@ canvas.confetti {
   inset: 0;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle, rgb(255 122 26 / 0.55), transparent 62%);
   opacity: 0;
-  animation: bonk 0.7s 1.5s ease-out both;
+  animation: bonk 0.8s 1.5s steps(1);
 }
 
 .bonk span {
-  font-size: clamp(1.6rem, 6vw, 3rem);
+  font-size: clamp(2.5rem, 10vw, 5rem);
   font-weight: bold;
   color: #fff;
-  text-shadow: 0 2px 0 #e2620a;
+  text-shadow: 0 6px 0 #d9560a;
   transform: rotate(-6deg);
 }
 
 @keyframes bonk {
-  15% {
+  0% {
     opacity: 1;
-    transform: scale(1.04);
+    background: #ff7a1a;
   }
+  10%,
   100% {
-    opacity: 0;
+    opacity: 1;
+    background: none;
   }
 }
 
 html[data-bonk] main {
-  animation: shake 0.4s steps(2, jump-none);
+  animation: shake 0.4s steps(1);
 }
 
 @keyframes shake {
-  20% {
-    transform: translate(-7px, 4px) rotate(-0.4deg);
+  0% {
+    transform: translate(-8px, 4px);
   }
-  40% {
-    transform: translate(6px, -4px) rotate(0.4deg);
+  25% {
+    transform: translate(8px, -4px);
   }
-  60% {
-    transform: translate(-4px, 2px);
+  50% {
+    transform: translate(-4px, 4px);
   }
-  80% {
-    transform: translate(3px, -1px);
+  75% {
+    transform: translate(4px, 0);
   }
 }
 
@@ -534,7 +558,7 @@ html[data-bonk] main {
 .pond {
   display: flex;
   align-items: flex-end;
-  gap: 14px;
+  gap: 16px;
   min-height: 5rem;
   margin-top: 3rem;
 }
@@ -545,32 +569,31 @@ html[data-bonk] main {
   background: none;
   border: 0;
   cursor: pointer;
-  transform-origin: 50% 90%;
-  animation: bob 3.6s ease-in-out infinite;
+  animation: bob 1.8s steps(1) infinite;
 }
 
 .poke .px {
   display: block;
   width: 64px;
   height: 64px;
+  transform-origin: 50% 100%;
 }
 
 .poke:hover {
-  animation-play-state: paused;
-  transform: translateY(-4px) rotate(-7deg);
+  animation: none;
 }
 
 .poke:active .px {
-  transform: scaleY(0.86) scaleX(1.12);
+  transform: scale(1.125, 0.875);
 }
 
 .poke.flying {
   pointer-events: none;
-  animation: fly-away 1s cubic-bezier(0.4, 0, 0.55, 1) forwards;
+  animation: fly-away 0.95s steps(14) forwards;
 }
 
 .poke.flying .px {
-  animation: flap 0.16s ease-in-out infinite;
+  animation: flap 0.2s steps(1) infinite;
 }
 
 .poke.gone {
@@ -578,114 +601,81 @@ html[data-bonk] main {
 }
 
 @keyframes bob {
-  30% {
-    transform: translateY(-5px) rotate(-3deg);
-  }
-  55% {
-    transform: none;
-  }
-  75% {
-    transform: translateY(-2px) rotate(2deg);
+  50% {
+    transform: translateY(-4px);
   }
 }
 
 @keyframes fly-away {
-  12% {
-    transform: translateY(6px) scale(1.18, 0.78);
-  }
   30% {
-    transform: translate(26px, -78px) rotate(-14deg) scale(1.08);
+    transform: translate(-40px, -80px);
   }
-  55% {
-    transform: translate(150px, -150px) rotate(-8deg) scale(0.86);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(460px, -340px) rotate(-28deg) scale(0.28);
-    opacity: 0;
+  to {
+    transform: translate(-75vw, -60vh);
   }
 }
 
 @keyframes flap {
   50% {
-    transform: scale(0.82, 1.1);
+    transform: scale(1, 0.75);
   }
 }
 
 .pond .hint {
   order: 2;
   margin-bottom: 10px;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   color: var(--muted);
   user-select: none;
 }
 
 .pond .bubble {
   order: 1;
-  margin-bottom: 22px;
-  padding: 6px 11px;
-  font-size: 0.85rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  margin-bottom: 20px;
   white-space: nowrap;
 }
 
-.burst {
+.feathers {
   position: fixed;
   inset: 0;
   z-index: 4000;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.burst i {
+.feathers .px {
   position: absolute;
-  margin: -6px 0 0 -4px;
-  font-style: normal;
-  font-weight: bold;
-  line-height: 1;
-  animation: glyph cubic-bezier(0.12, 0.72, 0.3, 1) both;
+  animation: feather steps(16) both;
 }
 
-@keyframes glyph {
-  from {
-    transform: scale(0.3);
+@keyframes feather {
+  20% {
+    transform: translate(var(--dx), var(--up));
   }
-  22% {
-    transform: translate(calc(var(--dx) * 0.72), calc(var(--dy) * 0.72))
-      rotate(calc(var(--rot) * 0.35)) scale(1.15);
-    opacity: 1;
+  45% {
+    transform: translate(calc(var(--dx) + 24px), calc(var(--up) + 60px)) scaleX(-1);
+  }
+  70% {
+    transform: translate(var(--dx), calc(var(--up) + 130px));
   }
   to {
-    transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--rot)) scale(0.85);
-    opacity: 0;
-  }
-}
-
-.burst .ring {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  animation: ring 0.5s cubic-bezier(0.22, 0.7, 0.3, 1) forwards;
-}
-
-@keyframes ring {
-  to {
-    transform: scale(3.4);
-    opacity: 0;
+    transform: translate(calc(var(--dx) + 24px), calc(var(--up) + 210px)) scaleX(-1);
+    visibility: hidden;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .poke,
+  .poke.flying,
   .cv-duck,
   .cv-duck .body > .px,
   .cv-duck .cone,
   .cone-layer .bonk {
     animation: none;
+  }
+
+  .feathers {
+    display: none;
   }
 }
 

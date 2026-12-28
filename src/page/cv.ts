@@ -21,11 +21,11 @@ export function throwCone(button: Element) {
   layer.className = "cone-layer";
   layer.innerHTML = `
     <div class="cv-duck" role="status" style="top:${top}px; right:${right}px; --dx:${dx}px; --dy:${dy}px">
-      <div class="say"></div>
+      <div class="say-box"></div>
       <div class="body">${sprite("duck")}<span class="cone">${sprite("cone")}</span></div>
     </div>
     <div class="bonk" aria-hidden="true"><span>*bonk*</span></div>`;
-  const say = layer.querySelector(".say")!;
+  const say = layer.querySelector(".say-box")!;
   say.textContent = SORRY;
   document.body.append(layer);
 
