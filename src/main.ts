@@ -6,8 +6,9 @@ import { throwCone } from "./page/cv";
 import { startNav } from "./page/nav";
 import { poke, watchPond } from "./page/pond";
 
-// ?embed=1 = inside a kiosk/browser window, no OS in there
-const embedded = new URLSearchParams(location.search).has("embed");
+// ?embed=1 = inside a kiosk/browser window, no OS in there. going back from a game loses the
+// parameter, so being in a frame counts too
+const embedded = new URLSearchParams(location.search).has("embed") || self !== top;
 
 function onPage() {
   countAge();
