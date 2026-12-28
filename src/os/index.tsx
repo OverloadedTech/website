@@ -87,6 +87,15 @@ function Os() {
   );
 }
 
+// pages inside a window wear what the desktop wears
+function dressFrame(frame: HTMLIFrameElement) {
+  const inside = frame.contentDocument?.documentElement;
+  if (!inside) return;
+  const s = get();
+  inside.dataset.theme = s.theme;
+  for (const [k, v] of Object.entries(s.custom)) inside.style.setProperty(`--c-${k}`, v);
+}
+
 // the static page lives outside preact, so its bits follow the state by hand
 function syncPage() {
   const s = get();
@@ -97,6 +106,7 @@ function syncPage() {
     "term-open",
     s.wins.some((w) => w.app === "terminal" && !w.min),
   );
+  document.querySelectorAll<HTMLIFrameElement>("#os iframe").forEach(dressFrame);
   creed();
   title();
 }
@@ -111,6 +121,16 @@ function spinSite() {
 
 export function mountOs(el: HTMLElement, embedded: boolean) {
   if (embedded) {
+    // before the first paint, or it blinks grey. somebody else's frame doesn't let us look
+    try {
+      const outside = parent.document.documentElement;
+      document.documentElement.dataset.theme = outside.dataset.theme ?? "default";
+      for (const k of ["bg", "fg", "accent", "panel"])
+        document.documentElement.style.setProperty(
+          `--c-${k}`,
+          outside.style.getPropertyValue(`--c-${k}`),
+        );
+    } catch {}
     render(<InceptionDuck />, el);
     return;
   }

@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { UNITS, closeWindow, get, set, updateWindow, useOs, type State, type Win } from "../state";
 
 export const embed = (url: string) => url + (url.includes("?") ? "&" : "?") + "embed=1";
@@ -12,6 +12,10 @@ export function Mousepad({ win }: { win: Win }) {
   const [name, setName] = useState(win.file ?? "untitled.txt");
   const [text, setText] = useState(() => (win.file ? (get().files[win.file] ?? "") : ""));
   const [note, setNote] = useState("");
+  const pad = useRef<HTMLTextAreaElement>(null);
+
+  // open and type
+  useEffect(() => pad.current?.focus({ preventScroll: true }), []);
 
   const save = () => {
     if (!storage) {
@@ -40,6 +44,7 @@ export function Mousepad({ win }: { win: Win }) {
         <span class="small">{note}</span>
       </div>
       <textarea
+        ref={pad}
         value={text}
         onInput={(e) => setText(e.currentTarget.value)}
         onKeyDown={(e) => {

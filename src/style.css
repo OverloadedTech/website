@@ -136,6 +136,7 @@ h1,
 h2,
 h3 {
   line-height: 1.25;
+  text-wrap: balance;
   color: var(--bright);
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { updateWindow, useOs, type Win } from "../state";
-import { Duck, EvilDuck } from "../icons";
+import { Duck, EvilDuck, Icon } from "../icons";
 import { embed } from "./small";
 
 type Tab = { id: number; urls: string[]; at: number; reloads: number };
@@ -118,26 +118,26 @@ export function Browser({ win }: { win: Win }) {
       <div class="toolbar">
         <button
           class="btn"
-          aria-label="back"
+          title="back"
           disabled={tab.at === 0}
           onClick={() => change((t) => ({ ...t, at: t.at - 1 }))}
         >
-          &lt;
+          <Icon name="back" />
         </button>
         <button
           class="btn"
-          aria-label="forward"
+          title="forward"
           disabled={tab.at === tab.urls.length - 1}
           onClick={() => change((t) => ({ ...t, at: t.at + 1 }))}
         >
-          &gt;
+          <Icon name="forward" />
         </button>
         <button
           class="btn"
-          aria-label="reload"
+          title="reload"
           onClick={() => change((t) => ({ ...t, reloads: t.reloads + 1 }))}
         >
-          r
+          <Icon name="reload" />
         </button>
         <button class="btn" onClick={() => visit("/")}>
           home
@@ -158,7 +158,7 @@ export function Browser({ win }: { win: Win }) {
             rel="noopener noreferrer"
             title="open outside the frame"
           >
-            ↗
+            <Icon name="out" />
           </a>
         )}
       </div>

@@ -159,7 +159,7 @@ const SIZES: Record<App, [number, number]> = {
   mousepad: [560, 420],
   doom: [680, 460],
   taskmgr: [560, 440],
-  paint: [880, 640],
+  paint: [960, 640],
   geometry: [520, 520],
   bread: [980, 660],
   manual: [720, 560],
@@ -183,8 +183,11 @@ export function openWindow(app: App, extra: Partial<Win> = {}) {
     id: s.nextId,
     app,
     title: TITLES[app],
-    x: Math.max(12, vw - w - 40 - step),
-    y: Math.max(ceiling() || 12, vh - h - 60 - step),
+    // over the page it stays in the corner. on the desktop that corner is where the duck lives
+    x: kioskOn() ? Math.max(12, vw - w - 40 - step) : Math.max(12, (vw - w) / 2 + 40 + step),
+    y: kioskOn()
+      ? Math.max(12, vh - h - 60 - step)
+      : Math.max(ceiling(), Math.min((vh - h) / 2 - 40 + step, vh - h - 44)),
     w,
     h,
     z: s.topZ + 1,
