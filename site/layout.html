@@ -17,6 +17,14 @@
     <script type="module" src="/assets/main.js?v={{v}}"></script>
   </head>
   <body>
+    <!-- the pixel art, used with <use href="#cone" /> -->
+    <svg hidden>
+      <symbol id="cone" viewBox="0 0 16 16">
+        <path fill="#ff7a1a" d="M7 1h2v2h-2zM6 3h4v2h-4zM5 7h6v2h-6zM4 9h8v1h-8zM3 12h10v1h-10zM2 13h12v1h-12z" />
+        <path fill="#fff" d="M6 5h4v1h-4zM5 6h6v1h-6zM4 10h8v1h-8zM3 11h10v1h-10z" />
+        <path fill="#d9560a" d="M1 14h14v2h-14z" />
+      </symbol>
+    </svg>
     <div id="site">
       <div class="page">
         <header class="top">
@@ -25,7 +33,9 @@
         {{nav}}
           </nav>
           <span class="extras">
-            <button type="button" class="cv" title="CV - under construction">cv</button>
+            <button type="button" class="cv" title="CV - under construction">
+              cv <svg class="px" aria-hidden="true"><use href="#cone" /></svg>
+            </button>
             <a class="src" href="https://github.com/OverloadedTech/website" title="source of this site">src</a>
             <button type="button" class="escape" title="escape?" aria-label="open terminal">
               <span aria-hidden="true">🦆</span><span class="say">escape?</span>

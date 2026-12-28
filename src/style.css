@@ -34,6 +34,15 @@ body {
   outline-offset: 2px;
 }
 
+/* 16x16 sprites, only ever drawn at whole multiples of that */
+.px {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: -2px;
+  shape-rendering: crispEdges;
+}
+
 #site {
   transform-origin: 50% 50%;
 }
@@ -422,17 +431,15 @@ canvas.confetti {
 
 .cv-duck .cone {
   position: absolute;
-  left: 1.05rem;
-  top: -0.95rem;
-  width: 20px;
-  height: 22px;
+  left: 0.55rem;
+  top: -1.55rem;
   animation: cone-throw 1.5s linear both;
 }
 
-.cv-duck .cone svg {
+.cv-duck .cone .px {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 32px;
+  height: 32px;
 }
 
 @keyframes duck-pop {
