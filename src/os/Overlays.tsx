@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { Fire } from "./Fire";
 import { Duck } from "./icons";
 import { spinStyle } from "./spin";
 import { dirty, requestTerminal, reset, set, useOs } from "./state";
@@ -51,8 +52,7 @@ const WEAPONS = [
   { cmd: "unplug the rack", dmg: 55, log: "cutting power to rack A3" },
 ];
 
-const wander = (r = 10) =>
-  `translate(${(Math.random() - 0.5) * 68}vw, ${(Math.random() - 0.5) * 32}vh) rotate(${(Math.random() - 0.5) * 2 * r}deg)`;
+const wander = () => `translate(${(Math.random() - 0.5) * 68}vw, ${(Math.random() - 0.5) * 32}vh)`;
 
 // systemctl stop duck.service. she can't be stopped.
 export function DuckFight() {
@@ -76,7 +76,7 @@ export function DuckFight() {
     setTries(n);
     setHurt(true);
     setTimeout(() => setHurt(false), 220);
-    setWhere(wander(14));
+    setWhere(wander());
     setHp((v) => Math.max(1, v - w.dmg));
     setLog((l) => [...l, `$ ${w.cmd}`, w.log, TAUNTS[n % TAUNTS.length]].slice(-9));
   };
@@ -98,44 +98,41 @@ export function DuckFight() {
   }
 
   return (
-    <>
-      <div class="crack" />
-      <div class={`duckfight${hurt ? " hurt" : ""}`}>
-        <div class="flames" />
-        <div class="roam" style={{ transform: where }}>
-          <Duck class={hurt ? "big-duck hit" : "big-duck"} />
-        </div>
-        <div class="hp">
-          <div>
-            <span>duck.service (PID 1)</span>
-            <span>{hp}%</span>
-          </div>
-          <div class="track">
-            <div style={{ width: `${hp}%` }} />
-          </div>
-        </div>
-        <div class="log">
-          {log.map((l, i) => (
-            <div key={i} class={l.startsWith("$") ? "cmd" : ""}>
-              {l}
-            </div>
-          ))}
-        </div>
-        <div class="weapons">
-          {WEAPONS.map((w) => (
-            <button key={w.cmd} class="btn" onClick={() => hit(w)}>
-              {w.cmd}
-            </button>
-          ))}
-        </div>
-        <p class="small">
-          attempts: {tries} - kills: 0{tries >= 8 && " - the duck is not tired."}
-        </p>
-        <button class={`btn${tries >= 4 ? " pulse" : ""}`} onClick={() => setFriends(true)}>
-          give it bread
-        </button>
+    <div class={`duckfight${hurt ? " hurt" : ""}`}>
+      <Fire />
+      <div class="roam" style={{ transform: where }}>
+        <Duck class={hurt ? "big-duck hit" : "big-duck"} />
       </div>
-    </>
+      <div class="hp">
+        <div>
+          <span>duck.service (PID 1)</span>
+          <span>{hp}%</span>
+        </div>
+        <div class="track">
+          <div style={{ width: `${hp}%` }} />
+        </div>
+      </div>
+      <div class="log">
+        {log.map((l, i) => (
+          <div key={i} class={l.startsWith("$") ? "cmd" : ""}>
+            {l}
+          </div>
+        ))}
+      </div>
+      <div class="weapons">
+        {WEAPONS.map((w) => (
+          <button key={w.cmd} class="btn" onClick={() => hit(w)}>
+            {w.cmd}
+          </button>
+        ))}
+      </div>
+      <p class="small">
+        attempts: {tries} - kills: 0{tries >= 8 && " - the duck is not tired."}
+      </p>
+      <button class={tries >= 4 ? "btn on" : "btn"} onClick={() => setFriends(true)}>
+        give it bread
+      </button>
+    </div>
   );
 }
 

@@ -1093,10 +1093,10 @@ a.btn:hover {
   gap: 14px;
   padding: 16px;
   overflow: hidden;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   text-align: center;
-  color: #ffd9a0;
-  background: radial-gradient(circle at 50% 90%, #4a1200, #170500 55%, #000);
+  color: #ffe3b8;
+  background: #0d0403;
 }
 
 .duckfight > * {
@@ -1110,78 +1110,73 @@ a.btn:hover {
 
 .duckfight .small {
   color: inherit;
-  opacity: 0.75;
 }
 
-.duckfight .btn {
-  color: #ffd9a0;
-  background: rgb(0 0 0 / 0.4);
-  border-color: rgb(255 217 160 / 0.4);
+.duckfight:not(.friends) .small {
+  padding: 1px 10px;
+  background: #0d0403;
 }
 
-.duckfight .btn:hover {
-  border-color: #ffd9a0;
+.duckfight:not(.friends) .btn {
+  color: #ffe3b8;
+  background: #3a0f07;
+  border-color: #9f320c #1c0603 #1c0603 #9f320c;
+}
+
+.duckfight:not(.friends) .btn:hover,
+.duckfight:not(.friends) .btn.on {
+  color: #0d0403;
+  background: #facb3c;
 }
 
 .duckfight.hurt {
-  animation: shake-small 0.22s steps(2);
+  animation: shake-small 0.22s steps(1);
 }
 
 @keyframes shake-small {
+  25% {
+    transform: translate(8px, -8px);
+  }
   50% {
-    transform: translate(6px, -4px);
+    transform: translate(-8px, 0);
+  }
+  75% {
+    transform: translate(0, 8px);
   }
 }
 
-.duckfight .flames {
+.duckfight .fire {
   position: absolute;
   left: 0;
-  right: 0;
   bottom: 0;
-  height: 34%;
-  background: linear-gradient(0deg, rgb(255 110 0 / 0.85), transparent 85%);
-  filter: blur(2px);
-  animation: flicker 0.35s steps(2) infinite;
-}
-
-@keyframes flicker {
-  50% {
-    opacity: 0.72;
-    transform: scaleY(1.06);
-  }
+  height: 38vh;
+  image-rendering: pixelated;
 }
 
 .duckfight .roam {
-  transition: transform 0.6s ease-in-out;
+  transition: transform 0.6s steps(8);
 }
 
 .big-duck {
   display: block;
   width: 160px;
   height: 160px;
-  animation: hover 1.6s ease-in-out infinite alternate;
+  animation: bob-big 1s steps(1) infinite;
 }
 
 .big-duck.hit {
-  animation: hit 0.22s steps(2);
+  filter: brightness(0) invert(1);
 }
 
-@keyframes hover {
-  to {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes hit {
+@keyframes bob-big {
   50% {
-    filter: invert(1);
-    transform: scale(1.08);
+    transform: translateY(-10px);
   }
 }
 
 .duckfight .hp {
   width: min(420px, 78vw);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
 }
 
 .duckfight .hp > div:first-child {
@@ -1191,30 +1186,28 @@ a.btn:hover {
 }
 
 .duckfight .track {
-  height: 8px;
-  background: rgb(0 0 0 / 0.45);
-  border: 1px solid rgb(255 217 160 / 0.4);
+  height: 16px;
+  padding: 2px;
+  background: #0d0403;
+  border: 2px solid #ffe3b8;
 }
 
 .duckfight .track div {
   height: 100%;
-  background: linear-gradient(90deg, #ffb347, #ff6a00);
-  transition: width 0.18s linear;
+  background: #facb3c;
 }
 
 .duckfight .log {
   width: min(420px, 78vw);
   min-height: 96px;
   font-family: var(--mono);
-  font-size: 0.7rem;
-  line-height: 1.3;
+  font-size: 0.75rem;
+  line-height: 1.35;
   text-align: left;
-  opacity: 0.85;
 }
 
 .duckfight .log .cmd {
-  font-weight: bold;
-  color: #ffe6c2;
+  color: #facb3c;
 }
 
 .duckfight .weapons {
@@ -1224,37 +1217,9 @@ a.btn:hover {
   gap: 8px;
 }
 
-.duckfight .pulse {
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.55;
-  }
-}
-
 .duckfight.friends {
-  background: radial-gradient(circle at 50% 60%, #3d3416, #120f05 60%, #000);
-}
-
-.crack {
-  position: fixed;
-  inset: 0;
-  z-index: 5100;
-  pointer-events: none;
-  background:
-    linear-gradient(115deg, transparent 49.6%, rgb(255 255 255 / 0.85) 50%, transparent 50.4%),
-    linear-gradient(65deg, transparent 49.7%, rgb(255 255 255 / 0.6) 50%, transparent 50.3%),
-    linear-gradient(10deg, transparent 49.8%, rgb(255 255 255 / 0.5) 50%, transparent 50.2%);
-  animation: crack 0.8s ease-out;
-}
-
-@keyframes crack {
-  from {
-    opacity: 0;
-    transform: scale(1.4);
-  }
+  color: var(--desk-fg);
+  background: var(--desk);
 }
 
 /* kiosk rebuild */
@@ -1403,7 +1368,6 @@ a.btn:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .big-duck,
-  .duckfight .flames,
   .flyby,
   .flyby .px {
     animation: none;
