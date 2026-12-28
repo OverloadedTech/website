@@ -6,6 +6,8 @@
 // Pages live in site/pages as plain HTML, posts in site/blog as Markdown.
 // Both start with a small "key: value" header between --- lines. Everything
 // gets wrapped in site/layout.html. The JS and CSS go through esbuild.
+//
+// Whatever is in site/stuff is copied as is and listed on the /stuff/ page.
 
 import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -74,22 +76,68 @@ async function renderPage(layout, { path, title, description, body, type = "webs
     .replaceAll("{{v}}", assetVersion)
     .replaceAll("{{year}}", String(new Date().getFullYear()))
     .replace("{{home}}", path === "/" ? ' aria-current="page"' : "")
+    .replace("{{stuff}}", path === "/stuff/" ? ' aria-current="page"' : "")
     .replace("{{nav}}", nav)
-    .replace("{{content}}", body.trim().replaceAll("{{age}}", String(ageToday())));
+    .replace("{{content}}", () => body.trim().replaceAll("{{age}}", String(ageToday())));
 
   const file = path === "/404" ? join(OUT, "404.html") : join(OUT, path, "index.html");
   await mkdir(join(file, ".."), { recursive: true });
   await writeFile(file, html);
 }
 
+// snake.html or snake/index.html, both end up at /stuff/snake/
+async function buildStuff() {
+  const items = [];
+  for (const entry of await readdir("site/stuff", { withFileTypes: true }).catch(() => [])) {
+    const from = join("site/stuff", entry.name);
+    const folder = entry.isDirectory();
+    if (!folder && !entry.name.endsWith(".html")) continue;
+
+    const html = await readFile(folder ? join(from, "index.html") : from, "utf8").catch(() => null);
+    if (html === null) {
+      console.warn(`skipped ${from}: no index.html in it`);
+      continue;
+    }
+
+    const slug = folder ? entry.name : entry.name.replace(/\.html$/, "");
+    const to = join(OUT, "stuff", slug);
+    await mkdir(to, { recursive: true });
+    await cp(from, folder ? to : join(to, "index.html"), { recursive: true });
+
+    // already html, so only a stray < needs escaping
+    const grab = (re) => html.match(re)?.[1].trim().replace(/</g, "&lt;");
+    items.push({
+      href: `/stuff/${encodeURIComponent(slug)}/`,
+      title: grab(/<title[^>]*>([\s\S]*?)<\/title>/i) || esc(slug),
+      summary: grab(/<meta\s+name="description"\s+content="([^"]*)"/i),
+    });
+  }
+
+  return items
+    .sort((a, b) => a.title.localeCompare(b.title))
+    .map(
+      (i) => `
+  <li>
+    <a href="${i.href}">${i.title}</a>${i.summary ? `\n    <p>${i.summary}</p>` : ""}
+  </li>`,
+    )
+    .join("");
+}
+
 async function buildPages() {
   const layout = await readFile("site/layout.html", "utf8");
+  const stuff = await buildStuff();
 
   for (const name of await readdir("site/pages")) {
     const { meta, body } = frontMatter(await readFile(join("site/pages", name), "utf8"));
     const slug = name.replace(/\.html$/, "");
     const path = slug === "index" ? "/" : slug === "404" ? "/404" : `/${slug}/`;
-    await renderPage(layout, { path, title: meta.title, description: meta.description, body });
+    await renderPage(layout, {
+      path,
+      title: meta.title,
+      description: meta.description,
+      body: body.replace("{{stuff}}", () => stuff),
+    });
   }
 
   const posts = [];
@@ -171,6 +219,9 @@ async function fullBuild() {
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
+  ".mjs": "text/javascript",
+  ".json": "application/json",
+  ".wasm": "application/wasm",
   ".css": "text/css",
   ".png": "image/png",
   ".svg": "image/svg+xml",

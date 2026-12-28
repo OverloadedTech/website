@@ -378,6 +378,11 @@ ol.posts p {
   font-size: 0.9rem;
 }
 
+ol.posts:not(:has(li))::before {
+  content: "nothing here yet.";
+  color: var(--faint);
+}
+
 article .date {
   margin-bottom: 0.3rem;
   color: var(--faint);
@@ -404,12 +409,25 @@ footer a {
   color: var(--muted);
 }
 
+footer p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
 footer .creed {
   display: none;
 }
 
 html.cycled footer .creed {
   display: block;
+}
+
+footer .btn[aria-current] {
+  color: var(--bright);
+  border-color: var(--accent);
 }
 
 /* age counter */

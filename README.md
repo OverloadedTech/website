@@ -21,6 +21,7 @@ npm run check   # typescript
   is the title and description.
 - `site/blog/*.md` are the posts, same idea, plus `date` and `summary`. The file
   name is the URL.
+- `site/stuff/` is what the "index" button in the footer lists, see below.
 - `build.mjs` glues all that together into `dist/` and bundles `src/` with
   esbuild. No framework for the pages, they're just HTML.
 - `src/page/` is the small stuff on the pages: the age counter, the CV button,
@@ -31,6 +32,26 @@ npm run check   # typescript
 
 The kiosk and browser windows load the site with `?embed=1`, which keeps the OS
 from starting inside itself.
+
+## Adding something to the index
+
+Drop it in `site/stuff/`, either as one file (`snake.html`) or as a folder with an
+`index.html` in it (`snake/`). Both end up at `/stuff/snake/`, copied as they are,
+no layout around them. The list takes the name from the `<title>` and the line
+below it from `<meta name="description">`, if there is one.
+
+If it needs a build step (Vite and friends), put the built folder in there, not the
+source, and make sure it uses relative paths (`base: "./"` in Vite).
+
+For something hosted somewhere else, add it by hand in `site/pages/stuff.html`,
+under `{{stuff}}`:
+
+```html
+<li>
+  <a href="https://example.com">Name</a>
+  <p>what it is</p>
+</li>
+```
 
 ## Deploying
 

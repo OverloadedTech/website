@@ -14,6 +14,7 @@ const BOOKMARKS: [string, string][] = [
   ["projects", "/projects/"],
   ["likes", "/likes/"],
   ["contact", "/contact/"],
+  ["index", "/stuff/"],
   ["wikipedia", "https://en.m.wikipedia.org/"],
   ["bananawiki", "https://bananawiki.com/"],
 ];
