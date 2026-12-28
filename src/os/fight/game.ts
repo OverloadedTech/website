@@ -60,6 +60,8 @@ const GROUT = ramp("#2c211b");
 const CEILING = ramp("#5b4a44");
 const TUBE = ramp("#ffe9c0", "#2a1410");
 const RING = ramp("#ffb14a");
+const ORANGE = ramp("#ff7a1a", "#1c0802");
+const STRIPE = ramp("#f6f1e6", "#1a1512");
 // bottom to top, like every level meter ever
 const METER = ["#4fd04a", "#4fd04a", "#8fd83a", "#facb3c", "#f2803a", "#ff3b22"].map((c) =>
   ramp(c),
@@ -187,6 +189,8 @@ export function startFight(
   const keys = { left: false, right: false };
   let cones: Flying[] = [];
   let bits: Bit[] = [];
+  // cones on their way to her. they're only for show, the hit counts right away
+  let shots: { from: number; t: number; x: number; y: number; size: number }[] = [];
   let rockets: { from: number; t: number; x: number; y: number }[] = [];
   let bread: { t: number } | null = null;
   let weapon = 0;
@@ -196,6 +200,7 @@ export function startFight(
   let told = -1;
   let flashed = 0;
   let recoil = 0;
+  let muzzleX = 0;
   let muzzle = 0;
   let shake = 0;
   let red = 0;
@@ -328,7 +333,7 @@ export function startFight(
       if (weapon !== 3) return;
     }
     if (weapon === 1) {
-      rockets.push({ from: W / 2, t: 0, x: t.x, y: t.y });
+      rockets.push({ from: muzzleX, t: 0, x: t.x, y: t.y });
       return;
     }
     if (weapon === 3) {
@@ -348,6 +353,7 @@ export function startFight(
       const y = t.y + (Math.random() - 0.5) * spread;
       const z = t.hit ? duck.z - 0.1 : 6;
       const p = at(x, y, z);
+      shots.push({ from: muzzleX, t: 0, x, y, size: weapon === 2 ? 0.6 : 1 });
       if (t.hit) hurt(w.damage / n, p.x, p.y);
       else boom(p.x, p.y, z, 5, 0.8);
     }
@@ -429,6 +435,8 @@ export function startFight(
       if (hit) hurt(WEAPONS[1].damage, p.x, p.y);
     }
     rockets = rockets.filter((r) => r.t < 1);
+    for (const s of shots) s.t += dt / 0.15;
+    shots = shots.filter((s) => s.t < 1);
 
     for (const c of cones) {
       c.x += c.vx * dt;
@@ -601,45 +609,89 @@ export function startFight(
     }
   }
 
+  function stopSign(x: number, y: number, s: number) {
+    const c = flat("#e0301e");
+    rect(x - s / 2, y - s, s, s * 2, c);
+    rect(x - s, y - s / 2, s * 2, s, c);
+    rect(x - s * 0.75, y - s * 0.75, s * 1.5, s * 1.5, c);
+    rect(x - s * 0.6, y - s * 0.15, s * 1.2, Math.max(1, s * 0.3), WHITE);
+  }
+
+  // she throws cones, so you get to throw them back: a tube in the colours of a traffic cone, with
+  // the next one sticking out of it
   function gun() {
     const u = H / 118;
     const swing = still ? 0 : Math.round(Math.sin(techno.beat() * Math.PI) * 2 * u);
     const lean = aim.auto ? 0 : ((aim.x - W / 2) / W) * 22 * u;
     const cx = Math.round(W / 2 + lean + swing - me.vx * 3);
-    const top = Math.round(H - 40 * u + recoil * 9 * u);
-    const s = (v: number) => STEEL[Math.max(2, Math.round((dark > 0 ? 0.25 : 1) * v))];
+    const top = Math.round(H - 42 * u + recoil * 9 * u);
+    const lit = dark > 0 ? 0.25 : 1;
+    const s = (v: number) => STEEL[Math.max(2, Math.round(lit * v))];
+    muzzleX = cx;
 
     if (muzzle > 0) {
       for (let i = 0; i < 26; i++) {
         const a = Math.random() * Math.PI * 2;
-        const r = Math.random() * (weapon === 2 ? 26 : 17) * u;
+        const r = Math.random() * (weapon === 2 ? 28 : 19) * u;
         const c = HEAT[Math.max(6, 11 - Math.floor(r / (4 * u)))];
         rect(cx + Math.cos(a) * r - 2 * u, top - 3 * u + Math.sin(a) * r * 0.8, 4 * u, 4 * u, c);
       }
     }
-    // two barrels, a body, and the terminal bolted on top of it
-    for (const side of [-1, 1]) {
-      const x = cx + side * 6 * u;
-      rect(x - 4 * u, top, 8 * u, 22 * u, s(9));
-      rect(x - 3 * u, top, 2 * u, 22 * u, s(20));
-      rect(x + 2 * u, top, u, 22 * u, s(5));
-      rect(x - 4 * u, top + 4 * u, 8 * u, u, s(4));
-      rect(x - 2 * u, top - u, 4 * u, 2 * u, flat("#0a0405"));
+
+    const wide = (y: number) => (12 + ((y - top) / (42 * u)) * 5) * u;
+    // the far side of the opening
+    for (let y = Math.round(top - 3 * u); y < top; y++) {
+      const half = 12 * u * Math.sqrt(Math.max(0, 1 - ((y - top) / (3.4 * u)) ** 2));
+      rect(cx - half, y, half * 2, 1, s(12));
+      rect(cx - half + 1.5 * u, y + u, half * 2 - 3 * u, 1, flat("#0a0405"));
     }
-    rect(cx - 15 * u, top + 10 * u, 30 * u, 34 * u, s(8));
-    rect(cx - 15 * u, top + 10 * u, 30 * u, u, s(22));
-    rect(cx - 15 * u, top + 10 * u, u, 34 * u, s(17));
-    rect(cx + 14 * u, top + 10 * u, u, 34 * u, s(3));
-    rect(cx - 21 * u, top + 20 * u, 42 * u, 24 * u, s(6));
-    rect(cx - 21 * u, top + 20 * u, 42 * u, u, s(18));
-    rect(cx - 18 * u, top + 14 * u, 36 * u, 13 * u, s(13));
-    rect(cx - 17 * u, top + 15 * u, 34 * u, 11 * u, flat("#06170a"));
+
+    // what's loaded slides up while it gets ready again
+    const left = Math.max(0, ready[weapon] - time) / WEAPONS[weapon].wait;
+    const sink = Math.min(1, left * 1.4) * 17 * u;
+    if (weapon === 1) stopSign(cx, top - 5 * u + sink, 8 * u);
+    else if (weapon === 3) {
+      rect(cx - 4 * u, top - 14 * u + sink, 2 * u, 6 * u, s(26));
+      rect(cx + 2 * u, top - 14 * u + sink, 2 * u, 6 * u, s(26));
+      rect(cx - 6 * u, top - 8 * u + sink, 12 * u, 12 * u, flat("#17191b"));
+      rect(cx - 6 * u, top - 8 * u + sink, 12 * u, u, flat("#4a4f54"));
+    } else stamp(CONES, cx, top + 4 * u + sink, 19 * u, 19 * u, lit);
+
+    // the tube, darker towards its sides, with the white bands going around it
+    for (let y = top; y < H; y++) {
+      const half = wide(y);
+      for (let x = Math.max(0, Math.round(cx - half)); x < Math.min(W, cx + half); x++) {
+        const k = (x + 0.5 - cx) / half;
+        const round = Math.sqrt(Math.max(0, 1 - k * k));
+        const row = (y - top) / u - round * 3;
+        if (row < -3 + (1 - round) * 3) continue;
+        const band = (row > 5 && row < 11) || (row > 33 && row < 39);
+        const light = (0.24 + 0.76 * Math.max(0, round * 0.82 - k * 0.42)) * lit;
+        const edge = row < 0.6;
+        const colours = edge ? STEEL : band ? STRIPE : ORANGE;
+        px[y * W + x] = colours[Math.max(2, Math.min(31, Math.round(light * (edge ? 40 : 31))))];
+      }
+    }
+
+    // more of them stacked up on the side, and a handle on the other one
+    for (let i = 3; i >= 0; i--)
+      stamp(CONES, cx + 25 * u, top + (17 + i * 5) * u + 9 * u, 15 * u, 15 * u, lit * 0.85);
+    rect(cx + 14 * u, top + 38 * u, 22 * u, 8 * u, s(9));
+    rect(cx + 14 * u, top + 38 * u, 22 * u, u, s(20));
+    rect(cx - 24 * u, top + 20 * u, 5 * u, 24 * u, s(8));
+    rect(cx - 24 * u, top + 20 * u, 11 * u, 4 * u, s(12));
+    rect(cx - 24 * u, top + 20 * u, 11 * u, u, s(22));
+
+    // and the terminal bolted on top
+    rect(cx - 16 * u, top + 15 * u, 32 * u, 13 * u, s(13));
+    rect(cx - 16 * u, top + 15 * u, 32 * u, u, s(24));
+    rect(cx - 15 * u, top + 16 * u, 30 * u, 11 * u, flat("#06170a"));
     const label = ["-9", "stop", "rm", "off"][weapon];
     const wait = time < ready[weapon] && WEAPONS[weapon].wait > 1;
     const green = flat(wait ? "#1d5a2a" : "#6bf28a");
     const size = Math.max(1, Math.round(u));
     const x = cx - Math.floor(((label.length * 6 - 1) * size) / 2);
-    write(label, x, Math.round(top + 20.5 * u - 3.5 * size), size, green);
+    write(label, x, Math.round(top + 21.5 * u - 3.5 * size), size, green);
   }
 
   function draw() {
@@ -715,14 +767,17 @@ export function startFight(
       });
     things.sort((a, b) => b.z - a.z).forEach((t) => t.draw());
 
-    for (const r of rockets) {
-      const x = r.from + (r.x - r.from) * r.t;
-      const y = H * 0.8 + (r.y - H * 0.8) * r.t;
-      const s = Math.max(4, 20 * (1 - r.t));
-      rect(x - s / 2, y - s, s, s * 2, flat("#e0301e"));
-      rect(x - s, y - s / 2, s * 2, s, flat("#e0301e"));
-      rect(x - s * 0.75, y - s * 0.75, s * 1.5, s * 1.5, flat("#e0301e"));
-      rect(x - s * 0.6, y - s * 0.15, s * 1.2, Math.max(1, s * 0.3), WHITE);
+    for (const r of rockets)
+      stopSign(
+        r.from + (r.x - r.from) * r.t,
+        H * 0.8 + (r.y - H * 0.8) * r.t,
+        Math.max(4, 20 * (1 - r.t)),
+      );
+    for (const s of shots) {
+      const y = H * 0.72 + (s.y - H * 0.72) * s.t;
+      const size = Math.max(4, (H / 118) * 24 * s.size * (1 - s.t * 0.8));
+      const spin = Math.floor(s.t * 5) % 2 === 0;
+      stamp(CONES, s.from + (s.x - s.from) * s.t, y + size / 2, size * (spin ? 1 : 0.7), size, 1);
     }
 
     if (arcs > 0) {
