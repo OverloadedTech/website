@@ -143,6 +143,12 @@ export function mountOs(el: HTMLElement, embedded: boolean) {
     render(<InceptionDuck />, el);
     return;
   }
+  // while the button is down, pages in windows don't get the mouse. otherwise they keep the moment
+  // you let go to themselves, and whatever you were dragging sticks to you
+  const held = (on: boolean) => document.documentElement.classList.toggle("held", on);
+  addEventListener("pointerdown", (e) => e.button === 0 && held(true), true);
+  for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => held(false), true);
+
   let last = get();
   subscribe(() => {
     const s = get();

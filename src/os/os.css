@@ -61,6 +61,10 @@ a.btn:hover {
   z-index: 900;
 }
 
+.held iframe {
+  pointer-events: none;
+}
+
 /* desktop */
 
 .desktop {
