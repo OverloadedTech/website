@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { answer, run, type Line, type Pending } from "./commands";
-import { closeWindow, useOs, type Win } from "./state";
+import { closeWindow, front, useOs, type Win } from "./state";
 
 const BANNER: Line[] = [
   { k: "dim", t: "lucazani.com tty1 - guest session" },
@@ -19,11 +19,7 @@ export function Terminal({ win }: { win: Win }) {
   const input = useRef<HTMLInputElement>(null);
 
   // focus the input when this is the top window
-  const onTop = useOs((s) => {
-    let top = null as Win | null;
-    for (const w of s.wins) if (!w.min && (!top || w.z > top.z)) top = w;
-    return top?.id === win.id && !s.booting;
-  });
+  const onTop = useOs((s) => front(s) === win.id && !s.booting);
   useEffect(() => {
     if (onTop) setTimeout(() => input.current?.focus({ preventScroll: true }), 0);
   }, [onTop]);

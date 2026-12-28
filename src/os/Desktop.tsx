@@ -3,6 +3,7 @@ import { Duck, Icon } from "./icons";
 import {
   closeWindow,
   focusWindow,
+  front,
   get,
   openWindow,
   set,
@@ -67,6 +68,7 @@ export function Desktop() {
   const icons = useOs((s) => s.icons);
   const files = useOs((s) => s.files);
   const wins = useOs((s) => s.wins);
+  const active = useOs(front);
   const wallpaper = useOs((s) => s.wallpaper);
   const [start, setStart] = useState(false);
   const [menu, setMenu] = useState<Menu | null>(null);
@@ -310,7 +312,7 @@ export function Desktop() {
         {wins.map((w) => (
           <button
             key={w.id}
-            class={w.min ? "" : "on"}
+            class={w.min ? "min" : w.id === active ? "front" : ""}
             title="click to toggle, middle click to close"
             onClick={() => (w.min ? focusWindow(w.id) : updateWindow(w.id, { min: true }))}
             onAuxClick={(e) => e.button === 1 && closeWindow(w.id)}
@@ -371,7 +373,9 @@ function Properties({
     <div class="props" style={{ left: pos.x, top: pos.y }}>
       <div class="bar" onPointerDown={grab}>
         <span>{item.label} - properties</span>
-        <button onClick={onClose}>x</button>
+        <button title="close" onClick={onClose}>
+          <Icon name="close" />
+        </button>
       </div>
       <dl>
         {rows.map(([k, v]) => (

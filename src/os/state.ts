@@ -120,6 +120,12 @@ export function useOs<T>(pick: (s: State) => T): T {
   return value;
 }
 
+export function front(s: State) {
+  let top = null as Win | null;
+  for (const w of s.wins) if (!w.min && (!top || w.z > top.z)) top = w;
+  return top?.id;
+}
+
 export const kioskOn = () => state.units["lucazani.service"];
 export const isPhone = () => window.innerWidth < 760;
 

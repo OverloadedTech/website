@@ -1,8 +1,17 @@
 import type { ComponentChildren } from "preact";
 import { createPortal } from "preact/compat";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { Icon } from "./icons";
 import { angleOf, spinStyle, unrotate } from "./spin";
-import { closeWindow, focusWindow, startKiosk, updateWindow, useOs, type Win } from "./state";
+import {
+  closeWindow,
+  focusWindow,
+  front,
+  startKiosk,
+  updateWindow,
+  useOs,
+  type Win,
+} from "./state";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Edge = "move" | "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
@@ -101,6 +110,7 @@ export function Window({ win, children }: { win: Win; children: ComponentChildre
   const [zone, setZone] = useState<Zone | null>(null);
   const el = useRef<HTMLDivElement>(null);
   const spin = useOs((s) => s.spin);
+  const inFront = useOs((s) => front(s) === win.id);
   // size to restore after max/snap
   const restore = useRef<Box>({ x: win.x, y: win.y, w: win.w, h: win.h });
   const snapped = useRef(false);
@@ -204,7 +214,7 @@ export function Window({ win, children }: { win: Win; children: ComponentChildre
   return (
     <div
       ref={el}
-      class="win"
+      class={`win${inFront ? " front" : ""}${win.max ? " max" : ""}`}
       style={{ ...place, zIndex: win.z, ...(turning ? spinStyle(spin) : {}) }}
       onPointerDown={() => focusWindow(win.id)}
     >
@@ -217,17 +227,17 @@ export function Window({ win, children }: { win: Win; children: ComponentChildre
         <span class="buttons" onPointerDown={(e) => e.stopPropagation()}>
           {win.app === "kiosk" && (
             <button title="full mode - reload the site in kiosk mode" onClick={startKiosk}>
-              ⛶
+              <Icon name="full" />
             </button>
           )}
           <button title="minimize" onClick={() => updateWindow(win.id, { min: true })}>
-            _
+            <Icon name="min" />
           </button>
           <button title={win.max ? "restore" : "maximize"} onClick={toggleMax}>
-            {win.max ? "❐" : "□"}
+            <Icon name={win.max ? "restore" : "max"} />
           </button>
-          <button class="close" title="close" onClick={() => closeWindow(win.id)}>
-            x
+          <button title="close" onClick={() => closeWindow(win.id)}>
+            <Icon name="close" />
           </button>
         </span>
       </div>

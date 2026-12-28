@@ -460,7 +460,9 @@ export function Paint() {
           {W}×{H}
         </span>
         <span>{status}</span>
-        <span class="small">hover a tool for what it does · drop or paste an image to import</span>
+        <span class="small">
+          hover a tool for what it does, drop or paste an image to import it
+        </span>
       </div>
     </div>
   );

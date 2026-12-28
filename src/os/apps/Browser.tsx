@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { updateWindow, type Win } from "../state";
+import { Duck } from "../icons";
 import { embed } from "./small";
 
 type Tab = { id: number; urls: string[]; at: number; reloads: number };
@@ -195,6 +196,7 @@ function Start({ onSearch }: { onSearch: (q: string) => void }) {
   const [q, setQ] = useState("");
   return (
     <div class="start-page">
+      <Duck />
       <h2>duck search</h2>
       <form
         onSubmit={(e) => {

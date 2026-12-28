@@ -13,7 +13,7 @@ export function Doom() {
     return (
       <div class="pad">
         <p>DOOM (shareware, 1993). Runs in a DOS emulator inside this window.</p>
-        <p class="small">arrows move · ctrl fire · space use · esc menu</p>
+        <p class="small">arrows to move, ctrl to fire, space to use, esc for the menu</p>
         <button class="btn" onClick={() => setOn(true)}>
           start doom
         </button>
@@ -200,7 +200,7 @@ const MANUAL: [string, string[]][] = [
     "apps",
     [
       "terminal: everything is driven from here, type `help`.",
-      "Kiosk: the site in a window. ⛶ puts it back full screen. the escape hatch doesn't work in there, a duck will tell you why.",
+      "Kiosk: the site in a window. the first button in its title puts it back full screen. the escape hatch doesn't work in there, a duck will tell you why.",
       "browser: tabs, history and an address bar. typing words searches wikipedia. some sites won't load in a frame, not my fault.",
       "mousepad: text editor. saved files show up on the desktop, as long as storage.service is running.",
       "paint: pencil, brush, eraser, shapes, fill, spray, text and a colour picker. import with the button, drag and drop or paste. `set as desktop` makes it the wallpaper until you reload.",
@@ -224,8 +224,6 @@ const MANUAL: [string, string[]][] = [
     ],
   ],
 ];
-
-const two = (n: number) => String(n + 1).padStart(2, "0");
 
 export function Manual() {
   const [page, setPage] = useState(0);
@@ -254,16 +252,13 @@ export function Manual() {
                 disabled={!found.includes(i)}
                 onClick={() => setPage(i)}
               >
-                <small>{two(i)}</small> {t}
+                {t}
               </button>
             </li>
           ))}
         </ul>
       </aside>
       <div class="text">
-        <p class="small">
-          manual / {two(at)} {title}
-        </p>
         <h2>{title}</h2>
         {body.map((p) => (
           <p key={p}>

@@ -202,7 +202,7 @@ export function Geometry() {
     <div class="geometry">
       <canvas
         ref={canvas}
-        title="drag to rotate · wheel to zoom · double click to reset"
+        title="drag to rotate, wheel to zoom, double click to reset"
         onPointerDown={orbit}
         onDblClick={() => (view.current = { yaw: 0.6, pitch: 0.35, zoom: 1, held: false })}
       />
