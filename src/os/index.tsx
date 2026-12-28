@@ -10,7 +10,15 @@ import { Colours, Kiosk, Manual, Mousepad, TaskManager } from "./apps/small";
 import { Bloombread } from "./bread/Bloombread";
 import { Desktop } from "./Desktop";
 import { DuckFight } from "./fight/DuckFight";
-import { Bsod, InceptionDuck, Mercy, MobileWarn, Rebuild, useIdleReset } from "./Overlays";
+import {
+  BeforeFall,
+  Bsod,
+  InceptionDuck,
+  Mercy,
+  MobileWarn,
+  Rebuild,
+  useIdleReset,
+} from "./Overlays";
 import { Singularity } from "./singularity/Singularity";
 import { spinStyle } from "./spin";
 import { get, refit, requestTerminal, subscribe, useOs, type Win } from "./state";
@@ -80,6 +88,7 @@ function Os() {
       {booting && <Rebuild />}
       {overlay === "duck" && <DuckFight />}
       {overlay === "singularity" && <Singularity />}
+      {overlay === "fall" && <BeforeFall />}
       {overlay === "bsod" && <Bsod />}
       {overlay === "mercy" && <Mercy />}
       {overlay === "mobile" && <MobileWarn />}

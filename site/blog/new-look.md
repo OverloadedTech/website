@@ -19,7 +19,7 @@ DOOM was already on the desktop, but it was a frame with a page of the Internet 
 
 ## singularity
 
-Open the terminal and type `singularity`. Do it on a big screen, with sound.
+Open the terminal and type `singularity`, or use its icon on the desktop. Do it on a big screen, with sound, and leave some windows open.
 
 I won't describe it, but this is how it works. A web page isn't allowed to take a screenshot of itself, so it makes a copy of itself inside an SVG image, with the fonts and everything, and draws that. From there it's a normal 3D scene, and the text you see at the bottom is whatever was on the page when you started it. There's no video and no 3D library, and the sound is made while it plays.
 

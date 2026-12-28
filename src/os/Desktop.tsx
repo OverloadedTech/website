@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Duck, Icon } from "./icons";
+import { fall } from "./singularity/start";
 import { today } from "../page/today";
 import {
   closeWindow,
@@ -13,7 +14,7 @@ import {
   type App,
 } from "./state";
 
-type Item = { key: string; label: string; icon: string; app: App; url?: string };
+type Item = { key: string; label: string; icon: string; app: App | "singularity"; url?: string };
 
 const APPS: Item[] = [
   { key: "terminal", label: "terminal", icon: "terminal", app: "terminal" },
@@ -25,6 +26,7 @@ const APPS: Item[] = [
   { key: "paint", label: "paint", icon: "paint", app: "paint" },
   { key: "geometry", label: "geometry.gl", icon: "geometry", app: "geometry" },
   { key: "bread", label: "Bloombread", icon: "bread", app: "bread" },
+  { key: "singularity", label: "singularity", icon: "singularity", app: "singularity" },
   { key: "manual", label: "manual", icon: "manual", app: "manual" },
 ];
 
@@ -42,6 +44,7 @@ const fileItem = (name: string): Item => ({
 function launch(item: Item) {
   if (item.icon === "file")
     openWindow("mousepad", { file: item.label, title: `mousepad - ${item.label}` });
+  else if (item.app === "singularity") fall();
   else openWindow(item.app, item.url ? { url: item.url } : {});
 }
 
@@ -286,7 +289,10 @@ export function Desktop() {
                 {menu.item.icon === "file" ? (
                   <button onClick={act(() => remove(menu.item!))}>delete</button>
                 ) : (
-                  <button onClick={act(() => launch(menu.item!))}>open new instance</button>
+                  // there's only one of it
+                  menu.item.app !== "singularity" && (
+                    <button onClick={act(() => launch(menu.item!))}>open new instance</button>
+                  )
                 )}
                 <button onClick={act(() => forget(menu.item!.key))}>reset position</button>
                 <hr />

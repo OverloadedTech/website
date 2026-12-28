@@ -79,6 +79,19 @@ const ART: Record<string, string> = {
 .#oooooooo#.
 .##########.
 ............`,
+  singularity: `
+############
+#..........#
+#.oooooooo.#
+#.o......o.#
+#.o.####.o.#
+#.o.#..#.o.#
+#.o.####.o.#
+#.o......o.#
+#.oooooooo.#
+#..........#
+############
+............`,
   taskmgr: `
 ############
 #oooooooooo#

@@ -1,5 +1,7 @@
 import { go } from "../page/nav";
 import { today } from "../page/today";
+import { calm } from "../page/holidays/pixels";
+import { canFall, letGo } from "./singularity/start";
 import { siteAngle } from "./spin";
 import {
   UNITS,
@@ -158,26 +160,21 @@ export function answer(q: Pending, reply: string): Line[] {
   }
   if (q === "singularity") {
     if (!yes) return dim("staying here.");
-    return letGo();
+    letGo();
+    return dim("letting go.");
   }
   return [];
 }
 
-// the terminal has to be done printing before the picture is taken
-function letGo(): Line[] {
-  setTimeout(() => set({ overlay: "singularity" }), 80);
-  return dim("letting go.");
-}
-
 function singularity(): Result {
-  if (!document.createElement("canvas").getContext("webgl2"))
-    return { lines: err("singularity: this browser has no WebGL 2") };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+  if (!canFall()) return { lines: err("singularity: this browser has no WebGL 2") };
+  if (calm())
     return {
       lines: out("this is 14 seconds of falling, and your system asks for less motion."),
       ask: "singularity",
     };
-  return { lines: letGo() };
+  letGo();
+  return { lines: dim("letting go.") };
 }
 
 function date([day = "", time = "", ...rest]: string[]): Result {

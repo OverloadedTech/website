@@ -5,7 +5,6 @@ export interface Shot {
   picture: HTMLCanvasElement;
   /** what was written on it, a string per piece of text */
   texts: string[];
-  background: string;
 }
 
 const asDataUrl = async (url: string) => {
@@ -28,6 +27,14 @@ async function loadStyles() {
   css = css.replaceAll(":root", "html");
   return css + "*,*::before,*::after{animation:none!important;transition:none!important}";
 }
+
+const host = (frame: HTMLIFrameElement) => {
+  try {
+    return new URL(frame.src).hostname;
+  } catch {
+    return "";
+  }
+};
 
 const LOOK = [
   "position",
@@ -68,6 +75,9 @@ function copy(doc: Document, css: string): string {
       for (const p of LOOK) img.style.setProperty(p, now.getPropertyValue(p));
       img.style.width = `${el.clientWidth}px`;
       img.style.height = `${el.clientHeight}px`;
+      // half a pixel too tall is enough for a scrollbar that isn't there
+      const box = el.parentElement!;
+      if (box.scrollHeight <= box.clientHeight) to.parentElement!.style.overflow = "hidden";
       to.replaceWith(img);
     };
     const name = el.localName;
@@ -75,6 +85,15 @@ function copy(doc: Document, css: string): string {
     else if (name === "iframe") {
       const inside = (el as HTMLIFrameElement).contentDocument;
       if (inside?.documentElement && el.clientWidth) picture(copy(inside, css));
+      else if (!inside) {
+        // somebody else's page, and nobody gets to look inside those
+        const blank = doc.createElement("div");
+        blank.className = "fill";
+        blank.textContent = host(el as HTMLIFrameElement);
+        blank.style.cssText =
+          "display:grid;place-content:center;color:var(--muted);background:var(--bg)";
+        to.replaceWith(blank);
+      }
     } else if (name === "input") {
       to.setAttribute("value", (el as HTMLInputElement).value);
       if ((el as HTMLInputElement).checked) to.setAttribute("checked", "");
@@ -121,12 +140,13 @@ interface Word {
 }
 
 // every word you can see, and what it belongs to
-function words() {
+function words(doc: Document) {
+  const view = doc.defaultView!;
   const found = new Map<Element, Word[]>();
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
+  const walk = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const range = doc.createRange();
   // the desktop covers the site
-  const covered = document.querySelector(".desktop") && document.getElementById("site");
+  const covered = doc.querySelector(".desktop") && doc.getElementById("site");
   while (walk.nextNode()) {
     const node = walk.currentNode;
     const from = node.parentElement!;
@@ -136,8 +156,8 @@ function words() {
       range.setStart(node, m.index);
       range.setEnd(node, m.index + m[0].length);
       const box = range.getBoundingClientRect();
-      if (!box.width || box.bottom < 0 || box.top > innerHeight) continue;
-      if (box.right < 0 || box.left > innerWidth) continue;
+      if (!box.width || box.bottom < 0 || box.top > view.innerHeight) continue;
+      if (box.right < 0 || box.left > view.innerWidth) continue;
       const list = found.get(from) ?? [];
       list.push({ text: m[0], box });
       found.set(from, list);
@@ -146,39 +166,79 @@ function words() {
   return found;
 }
 
+const pagesIn = (doc: Document) =>
+  [...doc.querySelectorAll("iframe")].flatMap((frame) =>
+    frame.clientWidth && frame.contentDocument?.body ? [frame.contentDocument] : [],
+  );
+
+/** the text on the screen, and in the pages inside of windows */
+const read = (doc: Document): string[] => [
+  ...[...words(doc).values()]
+    .map((list) =>
+      list
+        .map((w) => w.text)
+        .join(" ")
+        .replaceAll("- ", "-"),
+    )
+    .filter((t) => t.length > 2),
+  ...pagesIn(doc).flatMap(read),
+];
+
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+const overlap = (a: Box, b: Box): Box => ({
+  left: Math.max(a.left, b.left),
+  top: Math.max(a.top, b.top),
+  right: Math.min(a.right, b.right),
+  bottom: Math.min(a.bottom, b.bottom),
+});
+
 // safari doesn't let a page read an svg with a page in it back, so there it gets painted by hand:
 // boxes, borders and words, from the back to the front
-async function sketch(g: CanvasRenderingContext2D, seen: Map<Element, Word[]>, background: string) {
-  g.fillStyle = background;
-  g.fillRect(0, 0, innerWidth, innerHeight);
+async function sketch(g: CanvasRenderingContext2D, doc: Document) {
+  const view = doc.defaultView!;
+  const screen = { left: 0, top: 0, right: view.innerWidth, bottom: view.innerHeight };
+  g.fillStyle = getComputedStyle(doc.body).backgroundColor;
+  g.fillRect(0, 0, screen.right, screen.bottom);
 
-  const windows = [...document.querySelectorAll<HTMLElement>(".win")];
+  const windows = [...doc.querySelectorAll<HTMLElement>(".win")];
   windows.sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex));
   const all = (top: Element) => [top, ...top.querySelectorAll("*")] as HTMLElement[];
-  const bars = [...document.querySelectorAll(".topbar, .taskbar")];
+  const bars = [...doc.querySelectorAll(".topbar, .taskbar")];
   const elements = [
-    ...[...document.querySelectorAll<HTMLElement>("#site *, #os *")].filter(
+    ...[...doc.querySelectorAll<HTMLElement>("#site *, #os *")].filter(
       (el) => !el.closest(".win, .topbar, .taskbar, .singularity"),
     ),
     ...windows.flatMap(all),
     ...bars.flatMap(all),
+    // snow and presents
+    ...doc.querySelectorAll<HTMLElement>("body > .present, body > canvas"),
   ];
 
   await painted();
+  const seen = words(doc);
   const pictures = new Map<Element, CanvasImageSource>();
-  for (const el of elements)
-    if (el instanceof HTMLCanvasElement && el.width && el.height) {
-      const still = el.cloneNode() as HTMLCanvasElement;
-      still.getContext("2d")!.drawImage(el, 0, 0);
-      pictures.set(el, still);
-    }
   for (const el of elements) {
-    if (!(el instanceof SVGSVGElement) || !el.checkVisibility()) continue;
+    if (el.localName !== "canvas" || !el.clientWidth) continue;
+    const { width, height } = el as HTMLCanvasElement;
+    if (!width || !height) continue;
+    const still = document.createElement("canvas");
+    Object.assign(still, { width, height });
+    still.getContext("2d")!.drawImage(el as HTMLCanvasElement, 0, 0);
+    pictures.set(el, still);
+  }
+  for (const el of elements) {
+    if (el.localName !== "svg" || !el.checkVisibility()) continue;
     const { width, height } = el.getBoundingClientRect();
     if (!width || !height) continue;
     const look = getComputedStyle(el);
     const use = el.querySelector("use")?.getAttribute("href");
-    const twin = el.cloneNode(true) as SVGSVGElement;
+    const twin = el.cloneNode(true) as HTMLElement;
     twin.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     twin.setAttribute("width", String(width));
     twin.setAttribute("height", String(height));
@@ -186,7 +246,7 @@ async function sketch(g: CanvasRenderingContext2D, seen: Map<Element, Word[]>, b
     twin.style.fill = look.fill;
     for (const name of ["--duck", "--beak"])
       twin.style.setProperty(name, look.getPropertyValue(name));
-    if (use) twin.prepend(document.querySelector(use)!.cloneNode(true));
+    if (use) twin.prepend(doc.querySelector(use)!.cloneNode(true));
     const img = new Image();
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(twin.outerHTML)}`;
     await img.decode().then(
@@ -195,10 +255,20 @@ async function sketch(g: CanvasRenderingContext2D, seen: Map<Element, Word[]>, b
     );
   }
 
+  // what's scrolled out of a window stays out of the picture
+  const limits = new Map<Element, Box>();
   for (const el of elements) {
     const box = el.getBoundingClientRect();
-    if (!box.width || !box.height || !el.checkVisibility()) continue;
     const look = getComputedStyle(el);
+    const limit = limits.get(el.parentElement!) ?? screen;
+    limits.set(el, look.overflow === "visible" ? limit : overlap(limit, box));
+    if (!box.width || !box.height || !el.checkVisibility()) continue;
+    if (limit.right <= limit.left || limit.bottom <= limit.top) continue;
+
+    g.save();
+    g.beginPath();
+    g.rect(limit.left, limit.top, limit.right - limit.left, limit.bottom - limit.top);
+    g.clip();
     const fill = (color: string, x: number, y: number, w: number, h: number) => {
       g.fillStyle = color;
       g.fillRect(x, y, w, h);
@@ -215,14 +285,33 @@ async function sketch(g: CanvasRenderingContext2D, seen: Map<Element, Word[]>, b
 
     g.font = `${look.fontWeight} ${look.fontSize} ${look.fontFamily}`;
     g.fillStyle = look.color;
-    if (el instanceof HTMLInputElement && !/color|range|checkbox/.test(el.type)) {
+    if (el.localName === "input" && !/color|range|checkbox/.test((el as HTMLInputElement).type)) {
       g.textBaseline = "middle";
       g.fillText(
-        el.value,
+        (el as HTMLInputElement).value,
         box.left + left + parseFloat(look.paddingLeft),
         box.top + box.height / 2,
       );
       g.textBaseline = "alphabetic";
+    } else if (el.localName === "textarea") {
+      const tall = parseFloat(look.lineHeight) || parseFloat(look.fontSize) * 1.4;
+      (el as HTMLTextAreaElement).value
+        .split("\n")
+        .forEach((line, i) =>
+          g.fillText(
+            line,
+            box.left + left + parseFloat(look.paddingLeft),
+            box.top + top + parseFloat(look.paddingTop) + tall * (i + 0.75) - el.scrollTop,
+          ),
+        );
+    } else if (el.localName === "iframe") {
+      const inside = (el as HTMLIFrameElement).contentDocument;
+      g.translate(box.left + left, box.top + top);
+      g.beginPath();
+      g.rect(0, 0, el.clientWidth, el.clientHeight);
+      g.clip();
+      if (inside?.body) await sketch(g, inside);
+      else if (!inside) g.fillText(host(el as HTMLIFrameElement), 20, 30);
     }
     for (const { text, box: at } of seen.get(el) ?? []) {
       const m = g.measureText(text);
@@ -231,6 +320,7 @@ async function sketch(g: CanvasRenderingContext2D, seen: Map<Element, Word[]>, b
       g.fillText(text, at.left, line);
       if (look.textDecorationLine.includes("underline")) g.fillRect(at.left, line + 2, at.width, 1);
     }
+    g.restore();
   }
 }
 
@@ -244,16 +334,7 @@ export async function snapshot(): Promise<Shot> {
   picture.height = Math.round(innerHeight * scale);
   const g = picture.getContext("2d")!;
 
-  const seen = words();
-  const texts = [...seen.values()]
-    .map((list) =>
-      list
-        .map((w) => w.text)
-        .join(" ")
-        .replaceAll("- ", "-"),
-    )
-    .filter((t) => t.length > 2);
-  const background = getComputedStyle(document.body).backgroundColor;
+  const texts = read(document);
 
   try {
     const img = new Image();
@@ -266,8 +347,8 @@ export async function snapshot(): Promise<Shot> {
     const again = picture.cloneNode() as HTMLCanvasElement;
     const plain = again.getContext("2d")!;
     plain.scale(scale, scale);
-    await sketch(plain, seen, background);
-    return { picture: again, texts, background };
+    await sketch(plain, document);
+    return { picture: again, texts };
   }
-  return { picture, texts, background };
+  return { picture, texts };
 }

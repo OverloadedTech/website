@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Duck } from "./icons";
 import { spinStyle } from "./spin";
+import { canFall, letGo } from "./singularity/start";
 import { dirty, requestTerminal, reset, set, useOs } from "./state";
 
 // networking.service stopped
@@ -40,6 +41,41 @@ export function Mercy() {
         <button class="btn" onClick={() => set({ overlay: null })}>
           fine
         </button>
+      </div>
+    </div>
+  );
+}
+
+// singularity, started from its icon by somebody who asked for less motion or can't run it
+export function BeforeFall() {
+  const close = () => set({ overlay: null });
+  if (!canFall())
+    return (
+      <div class="modal">
+        <div>
+          <p>
+            <b>singularity needs WebGL 2</b> and this browser doesn't have it.
+          </p>
+          <button class="btn" onClick={close}>
+            close
+          </button>
+        </div>
+      </div>
+    );
+  return (
+    <div class="modal">
+      <div>
+        <p>
+          <b>this is 14 seconds of falling,</b> and your system asks for less motion.
+        </p>
+        <p>
+          <button class="btn" onClick={() => (close(), letGo())}>
+            start anyway
+          </button>{" "}
+          <button class="btn" onClick={close}>
+            cancel
+          </button>
+        </p>
       </div>
     </div>
   );
