@@ -570,8 +570,25 @@ a.btn:hover {
   background: var(--bg);
 }
 
-.fill.black {
+.doom {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  color: #fff;
   background: #000;
+}
+
+.doom > * {
+  grid-area: 1 / 1;
+}
+
+/* 320x200 was meant for 4:3 screens, so the pixels are a bit taller than wide */
+.doom canvas {
+  width: min(100cqw, 133.33cqh);
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  outline: 0;
 }
 
 .pad {

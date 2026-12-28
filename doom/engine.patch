@@ -1,0 +1,146 @@
+--- a/g_game.c
++++ b/g_game.c
+@@ -1547,7 +1547,6 @@
+ 
+ void G_DoLoadGame (void) 
+ {
+-/* SOKOL CHANGE
+     int savedleveltime;
+ 	 
+     gameaction = ga_nothing; 
+@@ -1590,7 +1589,6 @@
+     
+     // draw the pattern into the back screen
+     R_FillBackScreen ();
+-*/
+ } 
+  
+ 
+@@ -1611,7 +1609,6 @@
+ 
+ void G_DoSaveGame (void) 
+ {
+-/* SOKOL CHANGE
+     char *savegame_file;
+     char *temp_savegame_file;
+     char *recovery_savegame_file;
+@@ -1685,7 +1682,6 @@
+ 
+     // draw the pattern into the back screen
+     R_FillBackScreen ();
+-*/
+ } 
+  
+ 
+--- a/i_sound.c
++++ b/i_sound.c
+@@ -58,8 +58,7 @@
+ static music_module_t *music_module;
+ 
+ // SOKOL CHANGE
+-//int snd_musicdevice = SNDDEVICE_SB;
+-int snd_musicdevice = SNDDEVICE_AWE32;
++int snd_musicdevice = SNDDEVICE_SB;
+ int snd_sfxdevice = SNDDEVICE_SB;
+ 
+ // Sound modules
+@@ -67,8 +66,8 @@
+ extern void I_InitTimidityConfig(void);
+ 
+ // SOKOL CHANGE
+-extern sound_module_t sound_sokol_module;
+-extern music_module_t music_sokol_module;
++extern sound_module_t web_sound_module;
++extern music_module_t music_opl_module;
+ /*
+ extern sound_module_t sound_sdl_module;
+ extern sound_module_t sound_pcsound_module;
+@@ -101,7 +100,7 @@
+ {
+ // SOKOL CHANGE
+ #ifdef FEATURE_SOUND
+-    &sound_sokol_module,
++    &web_sound_module,
+     //&sound_sdl_module,
+     //&sound_pcsound_module,
+ #endif
+@@ -114,7 +113,7 @@
+ {
+ // SOKOL CHANGE
+ #ifdef FEATURE_SOUND
+-    &music_sokol_module,
++    &music_opl_module,
+     //&music_sdl_module,
+     //&music_opl_module,
+ #endif
+--- a/i_system.c
++++ b/i_system.c
+@@ -247,6 +247,9 @@
+ {
+     atexit_listentry_t *entry;
+ 
++    // the page throws everything away, there's nothing to clean up
++    web_exit("");
++
+     // Run through all exit functions
+  
+     entry = exit_funcs; 
+@@ -389,6 +392,8 @@
+     M_vsnprintf(msgbuf, sizeof(msgbuf), error, argptr);
+     va_end(argptr);
+ 
++    web_exit(msgbuf);
++
+     // Shutdown. Here might be other errors.
+ 
+     entry = exit_funcs;
+--- a/m_menu.c
++++ b/m_menu.c
+@@ -502,7 +502,6 @@
+ //
+ void M_ReadSaveStrings(void)
+ {
+-    /* SOKOL CHANGE
+     FILE   *handle;
+     int     i;
+     char    name[256];
+@@ -522,7 +521,6 @@
+ 	fclose(handle);
+ 	LoadMenu[i].status = 1;
+     }
+-    */
+ }
+ 
+ 
+--- a/m_misc.c
++++ b/m_misc.c
+@@ -132,11 +132,6 @@
+ 
+ boolean M_WriteFile(char *name, void *source, int length)
+ {
+-    // SOKOL CHANGE
+-    assert(false);
+-    return false;
+-
+-    /*
+     FILE *handle;
+     int	count;
+ 	
+@@ -152,7 +147,6 @@
+ 	return false;
+ 		
+     return true;
+-    */
+ }
+ 
+ 
+@@ -200,8 +194,7 @@
+ char *M_TempFile(char *s)
+ {
+     // SOKOL CHANGE
+-    assert(false);
+-    return 0;
++    return strdup(s);
+ 
+     /*
+     char *tempdir;

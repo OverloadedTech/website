@@ -4,7 +4,8 @@ import { creed } from "../page/creed";
 import { Browser } from "./apps/Browser";
 import { Geometry } from "./apps/Geometry";
 import { Paint } from "./apps/Paint";
-import { Colours, Doom, Kiosk, Manual, Mousepad, TaskManager } from "./apps/small";
+import { Doom } from "./apps/Doom";
+import { Colours, Kiosk, Manual, Mousepad, TaskManager } from "./apps/small";
 import { Desktop } from "./Desktop";
 import {
   Bsod,
@@ -31,7 +32,7 @@ function App({ win }: { win: Win }) {
     case "mousepad":
       return <Mousepad win={win} />;
     case "doom":
-      return <Doom />;
+      return <Doom win={win} />;
     case "taskmgr":
       return <TaskManager />;
     case "paint":

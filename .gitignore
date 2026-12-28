@@ -1,3 +1,4 @@
 node_modules/
 dist/
+doom/build/
 .DS_Store

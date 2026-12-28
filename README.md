@@ -57,6 +57,25 @@ under `{{stuff}}`:
 </li>
 ```
 
+## DOOM
+
+`public/doom/` has everything it needs: the engine as WebAssembly (`doom.wasm`) and
+the shareware episode (`doom1.wad`, the original 1.9 one, which id lets anyone
+pass on). It's a static file like any other, nothing is loaded from another site.
+
+The engine is [doom-sokol](https://github.com/floooh/doom-sokol) with the AdLib
+music from [Chocolate Doom](https://github.com/chocolate-doom/chocolate-doom).
+What's in `doom/` is the part that connects it to the page, plus a script that
+downloads the exact versions of both, builds them and replaces the files in
+`public/doom/`. Only needed if you change something in there:
+
+```
+./doom/build.sh   # needs git and zig
+```
+
+DOOM's engine is GPL, so `doom/` and `public/doom/` are too, not MIT like the
+rest. `source.tar.gz` is its complete source and has to stay next to `doom.wasm`.
+
 ## Deploying
 
 Pushing to `main` runs `.github/workflows/pages.yml`, which builds and publishes

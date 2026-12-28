@@ -7,33 +7,6 @@ export function Kiosk({ win }: { win: Win }) {
   return <iframe title="Kiosk" class="fill" src={embed(win.url ?? "/")} />;
 }
 
-export function Doom() {
-  const [on, setOn] = useState(false);
-  if (!on) {
-    return (
-      <div class="pad">
-        <p>DOOM (shareware, 1993). Runs in a DOS emulator inside this window.</p>
-        <p class="small">arrows to move, ctrl to fire, space to use, esc for the menu</p>
-        <button class="btn" onClick={() => setOn(true)}>
-          start doom
-        </button>
-      </div>
-    );
-  }
-  // the emulator only gets keys while its frame has focus
-  const focus = (e: Event) => (e.currentTarget as HTMLIFrameElement).contentWindow?.focus();
-  return (
-    <iframe
-      title="doom"
-      class="fill black"
-      src="https://archive.org/embed/DoomsharewareEpisode"
-      allow="autoplay; fullscreen; gamepad; keyboard-map; pointer-lock"
-      onLoad={focus}
-      onPointerEnter={focus}
-    />
-  );
-}
-
 export function Mousepad({ win }: { win: Win }) {
   const storage = useOs((s) => s.units["storage.service"]);
   const [name, setName] = useState(win.file ?? "untitled.txt");
@@ -205,7 +178,7 @@ const MANUAL: [string, string[]][] = [
       "mousepad: text editor. saved files show up on the desktop, as long as storage.service is running.",
       "paint: pencil, brush, eraser, shapes, fill, spray, text and a colour picker. import with the button, drag and drop or paste. `set as desktop` makes it the wallpaper until you reload.",
       "geometry.gl: drag to rotate, scroll to zoom, double click to reset.",
-      "doom: shareware DOOM in a DOS emulator.",
+      "doom: shareware DOOM, the whole first episode.",
       "task manager: units and open windows. you can kill the windows.",
     ],
   ],
