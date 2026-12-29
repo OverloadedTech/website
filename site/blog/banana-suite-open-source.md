@@ -13,7 +13,7 @@ Until now the code was internal and only the hosted version ran it. From this re
 
 ## The other two
 
-**BananaChat** started as BananaAI, because I wanted to self-host AI models instead of sending everything to someone else's servers. It was part of BananaWiki for a while, but you shouldn't need a wiki just to have a chat, so now it's its own small app.
+**BananaChat** started because I wanted to chat with a model on my own server instead of sending everything to someone else's. It was part of BananaWiki for a while, but you shouldn't need a wiki just to have a chat, so now it's its own small app.
 
 **BananaVibe** (first called BananaAgent) is how I try features quickly and keep up with maintenance. A maintainer starts it from an issue, it works on its own branch, runs the checks and opens a draft pull request. Nothing gets merged until I've read it.
 

@@ -9,7 +9,7 @@ I started BananaWiki on my own back in February, because Canalescuola needed a w
 
 ## What you get today
 
-Markdown pages, Kanban, canvas, chat, mind maps, per-space permissions, and plugins for the rest (33 of them right now, plus 6 role levels, 3 editor modes and 4 export formats). Free trial, no card, data hosted in the EU. From sign up to a working wiki it takes about 18 seconds, at 1.0.0 it was 95 (measured by me).
+Markdown pages, Kanban, canvas, chat, mind maps, per-space permissions, and 33 plugins for the rest. There's a free trial that doesn't ask for a card, and the data is hosted in the EU. From sign up to a working wiki it takes about 18 seconds, at 1.0.0 it was 95 (measured by me).
 
 I also want a version you can host yourself, but that's probably a few months away.
 

@@ -5,7 +5,7 @@ summary: There is a duck on this site. This post was supposed to go up on 9 June
 ---
 <p class="small">This should have been published on 9 June. It's 5 August. Yikes.</p>
 
-There's a duck in the top bar and she asks you if you want to escape. People keep emailing me about her, so here's what she does.
+There's a duck in the top bar and she asks you if you want to escape. Some people emailed me about her, so here's what she does.
 
 ## The kiosk
 

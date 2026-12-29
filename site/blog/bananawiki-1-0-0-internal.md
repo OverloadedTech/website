@@ -9,9 +9,7 @@ If you don't know it, BananaWiki is a Flask platform where you make your own wik
 
 ## Where it stands
 
-32 plugins, 6 role levels, 3 editor modes and 4 export formats.
-
-Everything except the wiki itself is a plugin, even the built-in stuff, so the core stays small and I can remove what I don't like.
+It has 32 plugins. Everything except the wiki itself is one, even the built-in stuff, so the core stays small and I can remove what I don't like.
 
 Page render time over the 1.0.0 cycle, measured by me on one machine (so take it with a grain of salt): about 420 ms in February, 310 in March, 260 in April, 180 in May and 95 now. Caching helped a bit, but most of it came from deleting three abstraction layers I didn't need.
 
