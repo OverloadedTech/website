@@ -271,6 +271,10 @@ ol.posts p {
   color: var(--muted);
 }
 
+ol.posts p a {
+  font-weight: normal;
+}
+
 ol.posts li:has(time) {
   display: grid;
   grid-template-columns: 6.8rem 1fr;
