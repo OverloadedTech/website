@@ -1,5 +1,5 @@
 const SORRY = "so sorry! the CV is still a work in progress. thank you for being patient.";
-const AFTER = "oh no, the cone slipped! are you okay? please come back soon, it will be worth it.";
+const AFTER = "oh no, the cone slipped! are you okay? please come back soon.";
 
 const sprite = (name: string) => `<svg class="px" aria-hidden="true"><use href="#${name}" /></svg>`;
 
