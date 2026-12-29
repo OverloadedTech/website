@@ -13,7 +13,11 @@ export function startNav(callback: () => void) {
     const a = (e.target as Element).closest("a");
     if (!a || a.target || a.hasAttribute("download")) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin) return;
+    if (url.origin !== location.origin) {
+      // most sites refuse to load in a window of the desktop, so those get a real tab
+      if (window !== window.parent) a.target = "_blank";
+      return;
+    }
     if (url.pathname === location.pathname && url.hash) return;
     e.preventDefault();
     go(url.href);
