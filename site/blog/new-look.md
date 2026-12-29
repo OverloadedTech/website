@@ -1,17 +1,15 @@
 ---
 title: New look, DOOM, and a way to fall out of the screen
 date: 2026-12-28
-summary: The site looks different, there's a trading app with fake money and real prices, and a command that drops you out of the page. Also, come back on 31 December.
+summary: The site looks different, DOOM runs on it directly, there's a trading app with fake money and real prices, and a command that drops you out of the page.
 ---
-I spent the days after Christmas on this site instead of on something useful. A lot of it is new, so here's the list.
+I changed a lot of things on this site in the last two days, so here's what's new.
 
 ## The look
 
-The old one was almost black with a bit of yellow, and that's what every site made with AI looks like right now. I didn't want AI slop with my name on it.
+The site was almost black with a bit of yellow. It's supposed to be a kiosk, so now it has the greys of a ticket machine. The font is [B612](https://b612-font.com), which was made for the screens in Airbus cockpits. The menu and the windows have the same yellow tab, so the page you're on and the window you're using are marked the same way. Yellow is only for that and for the duck.
 
-The site is supposed to be a kiosk, so now it has the greys of a ticket machine. The font is [B612](https://b612-font.com), which was made for the screens in Airbus cockpits. The menu and the windows have the same yellow tab, so the page you're on and the window you're using are marked the same way. Yellow is only for that and for the duck.
-
-There used to be a different drawing of the duck in every corner of the site. Now there's one, it's 16 by 16 pixels, and everything else that's drawn on here is made of pixels too.
+There used to be a few different drawings of the duck. Now there's one, it's 16 by 16 pixels, and most of what's drawn on here is made of pixels too.
 
 ## DOOM
 
@@ -19,26 +17,24 @@ DOOM was already on the desktop, but it was a frame with a page of the Internet 
 
 ## singularity
 
-Open the terminal and type `singularity`, or use its icon on the desktop. Do it on a big screen, with sound, and leave some windows open.
+Open the terminal and type `singularity`, or use its icon on the desktop. It's nicer on a big screen, with sound and a few windows open.
 
-I won't describe it, but this is how it works. A web page isn't allowed to take a screenshot of itself, so it makes a copy of itself inside an SVG image, with the fonts and everything, and draws that. From there it's a normal 3D scene, and the text you see at the bottom is whatever was on the page when you started it. There's no video and no 3D library, and the sound is made while it plays.
+I'd rather not spoil it, but this is how it works. A web page isn't allowed to take a screenshot of itself, so it makes a copy of itself inside an SVG image, with the fonts and everything, and draws that. From there it's a normal 3D scene, and the text you see at the bottom is whatever was on the page when you started it. There's no video and no 3D library, and the sound is made while it plays.
 
 On a slow computer it gets less sharp so it can keep up. `esc` gets you out.
 
 ## The Bloombread Terminal
 
-There's a new icon on the desktop. If you've seen a Bloomberg Terminal you'll know what it's about: black, orange, and you type everything. You get 10,000 bread to trade with, and a chart and the news next to it.
+There's a new icon on the desktop. It's a joke version of the Bloomberg Terminal: black, orange, and you type everything. You get 10,000 bread to trade with, and a chart and the news next to it.
 
-The bread is fake but the prices are live. They come from [Kraken](https://www.kraken.com/prices/xstocks), which sells tokenized stocks, so what you see is close to the real price and not exactly the same. The headlines are from [GDELT](https://www.gdeltproject.org). Your browser asks both of them directly, I don't have a server for it. And of course none of it is financial advice.
+The bread is fake but the prices are live. They come from [Kraken](https://www.kraken.com/prices/xstocks), which sells tokenized stocks, so what you see is close to the real price and not exactly the same. The headlines are from [GDELT](https://www.gdeltproject.org). Your browser asks both of them directly, I don't have a server for it. None of it is financial advice.
 
 ## Some days are different
 
-The site does something on 24, 25 and 31 December and on 1 January, by your own clock. Two of those are already gone for this year. If you have nothing better to do at midnight on the 31st, keep it open.
+The site does something on 24, 25 and 31 December and on 1 January, by your own clock. Two of those are over for this year, but if you're around at midnight on the 31st, keep it open.
 
-If you can't wait until next Christmas, the terminal has a `date` command.
+The terminal also has a `date` command, to see the other days without waiting for them.
 
-## Who did it
+## The source
 
-I didn't write most of this by hand. I told Claude what I wanted, looked at what came back, and sent it back whenever it felt like slop, which was often. If you find a bug, [tell me](/contact/).
-
-The [source](https://github.com/OverloadedTech/website) is public as always. Read it after you've played with it, it spoils everything.
+The [source](https://github.com/OverloadedTech/website) is public as always, but it spoils a few things. If you find a bug, [tell me](/contact/).
