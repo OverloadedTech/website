@@ -52,7 +52,7 @@ const HELP: [string, string][] = [
   ["spin -f", "freeze it at the current angle"],
   ["spin stop", "stop and go back to normal"],
   ["spin -h", "the full list of spin flags"],
-  ["singularity", "fall out of the screen. has sound, esc to skip"],
+  ["singularity", "fall out of the screen. has sound, can't be stopped"],
   ["theme <name>", THEMES.join(" | ")],
   ["theme custom", "pick your own colours (or: theme custom bg=#111 accent=#fc0)"],
   ["date [mm-dd] [hh:mm:ss]", "today. or pretend it's another day. date reset to stop"],
@@ -170,7 +170,10 @@ function singularity(): Result {
   if (!canFall()) return { lines: err("singularity: this browser has no WebGL 2") };
   if (calm())
     return {
-      lines: out("this is 14 seconds of falling, and your system asks for less motion."),
+      lines: out(
+        "this is 14 seconds of falling without a way to stop it,",
+        "and your system asks for less motion.",
+      ),
       ask: "singularity",
     };
   letGo();

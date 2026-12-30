@@ -21,7 +21,7 @@ Open the terminal and type `singularity`, or use its icon on the desktop. It's n
 
 I'd rather not spoil it, but this is how it works. A web page isn't allowed to take a screenshot of itself, so it makes a copy of itself inside an SVG image, with the fonts and everything, and draws that. From there it's a normal 3D scene, and the text you see at the bottom is whatever was on the page when you started it. There's no video and no 3D library, and the sound is made while it plays.
 
-On a slow computer it gets less sharp so it can keep up. `esc` gets you out.
+On a slow computer it gets less sharp so it can keep up. Once it starts you can't get out, but it's over in 14 seconds.
 
 ## The Bloombread Terminal
 

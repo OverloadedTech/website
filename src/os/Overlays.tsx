@@ -66,7 +66,8 @@ export function BeforeFall() {
     <div class="modal">
       <div>
         <p>
-          <b>this is 14 seconds of falling,</b> and your system asks for less motion.
+          <b>this is 14 seconds of falling without a way to stop it,</b> and your system asks for
+          less motion.
         </p>
         <p>
           <button class="btn" onClick={() => (close(), letGo())}>

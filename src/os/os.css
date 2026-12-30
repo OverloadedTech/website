@@ -1593,6 +1593,8 @@ a.btn:hover {
 .singularity canvas {
   width: 100%;
   height: 100%;
+  /* it keeps the shape it started with, even if the window doesn't */
+  object-fit: cover;
   visibility: hidden;
 }
 

@@ -194,7 +194,7 @@ const MANUAL: [string, string[]][] = [
     "singularity",
     [
       "`singularity` in the terminal, or its icon on the desktop. it takes whatever is on the screen at that moment, open windows too. it's nicer on a big screen, with sound.",
-      "it's about 14 seconds of falling, `esc` or a click gets you out.",
+      "it's about 14 seconds of falling, and once it starts nothing stops it.",
     ],
   ],
   [

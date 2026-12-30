@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "preact/hooks";
 import { get, set } from "../state";
 import { buildScene, type Scene } from "./scene";
-import { snapshot } from "./snapshot";
+import { snapshot, type Shot } from "./snapshot";
 import { startSound } from "./sound";
 import { END } from "./timeline";
 
@@ -15,13 +15,14 @@ export function Singularity() {
     const focused = document.activeElement as HTMLElement | null;
     const sound = startSound();
     let scene: Scene | undefined;
+    let shot: Shot;
     let raf = 0;
     let over = false;
     let landed = false;
 
     void (async () => {
       try {
-        const shot = await snapshot();
+        shot = await snapshot();
         if (over) return;
         scene = buildScene(el, shot);
       } catch (e) {
@@ -55,24 +56,27 @@ export function Singularity() {
       raf = requestAnimationFrame(frame);
     })();
 
-    // nothing gets typed while it runs
+    // nothing gets typed while it runs, and nothing stops it, not even esc
     const onKey = (e: KeyboardEvent) => {
       if (get().overlay !== "singularity" || e.metaKey || e.ctrlKey || e.altKey) return;
       e.preventDefault();
       e.stopPropagation();
-      if (e.type === "keydown" && e.key === "Escape") leave();
     };
+    // the graphics card can drop everything halfway. with preventDefault it comes back, and then
+    // the scene is built again from the same picture
+    const onLost = (e: Event) => e.preventDefault();
+    const onBack = () => void (scene = buildScene(el, shot));
     addEventListener("keydown", onKey, true);
     addEventListener("keyup", onKey, true);
-    addEventListener("resize", leave);
-    el.addEventListener("webglcontextlost", leave);
+    el.addEventListener("webglcontextlost", onLost);
+    el.addEventListener("webglcontextrestored", onBack);
     return () => {
       over = true;
       cancelAnimationFrame(raf);
       removeEventListener("keydown", onKey, true);
       removeEventListener("keyup", onKey, true);
-      removeEventListener("resize", leave);
-      el.removeEventListener("webglcontextlost", leave);
+      el.removeEventListener("webglcontextlost", onLost);
+      el.removeEventListener("webglcontextrestored", onBack);
       sound.stop(!landed);
       scene?.free();
       focused?.focus({ preventScroll: true });
@@ -80,7 +84,7 @@ export function Singularity() {
   }, []);
 
   return (
-    <div class="singularity" onClick={leave}>
+    <div class="singularity">
       <canvas ref={canvas} aria-hidden="true" />
     </div>
   );
