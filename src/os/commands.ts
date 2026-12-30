@@ -30,7 +30,7 @@ export const PAGES: [string, string][] = [
   ["blog", "/blog/"],
   ["likes", "/likes/"],
   ["contact", "/contact/"],
-  ["index", "/stuff/"],
+  ["stuff", "/stuff/"],
 ];
 
 const THEMES: Theme[] = ["default", "green", "red", "cyan", "light", "aero"];

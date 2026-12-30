@@ -22,7 +22,7 @@ npm run check   # typescript
   the homepage's.
 - `site/blog/*.md` are the posts, same idea, plus `date` and `summary`. The file
   name is the URL.
-- `site/stuff/` is what the "index" link in the footer lists, see below.
+- `site/stuff/` is what the "stuff" link in the footer lists, see below.
 - `build.mjs` glues all that together into `dist/` and bundles `src/` with
   esbuild. No framework for the pages, they're just HTML.
 - `src/themes.css` has the colours of every theme. Yellow is for the duck and for
@@ -52,7 +52,7 @@ npm run check   # typescript
 The kiosk and browser windows load the site with `?embed=1`, which keeps the OS
 from starting inside itself.
 
-## Adding something to the index
+## Adding something to the stuff page
 
 Drop it in `site/stuff/`, either as one file (`snake.html`) or as a folder with an
 `index.html` in it (`snake/`). Both end up at `/stuff/snake/`, copied as they are,
