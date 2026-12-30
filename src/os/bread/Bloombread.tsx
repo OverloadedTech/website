@@ -3,6 +3,7 @@ import { get, set, useOs } from "../state";
 import { drawChart } from "./chart";
 import { openMarket, type Candle, type Interval, type Quote, type Status } from "./market";
 import { readNews, type News } from "./news";
+import { readWsb, type Wsb } from "./wsb";
 
 interface Item {
   code: string;
@@ -40,7 +41,7 @@ const INTERVALS: [string, Interval][] = [
 ];
 
 const HELP =
-  "a ticker shows it (nvda), a number opens that headline (3), buy 2, buy 2 tsla, sell 1, sell all, 1m 15m 1h 1d, reset";
+  "a ticker shows it (nvda), a number opens that headline (3), buy 2, buy 2 tsla, sell 1, sell all, 1m 15m 1h 1d, wsb, news, reset";
 
 const money = (n: number, digits = 2) =>
   n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -62,6 +63,8 @@ export function Bloombread() {
   const [interval, setInterval_] = useState<Interval>(15);
   const [status, setStatus] = useState<Status>("connecting");
   const [news, setNews] = useState<News | "loading" | "failed">("loading");
+  const [tab, setTab] = useState<"news" | "wsb">("news");
+  const [wsb, setWsb] = useState<Wsb | "loading" | "failed">("loading");
   const [value, setValue] = useState("");
   const [note, setNote] = useState<[string, boolean]>(["type help and press quack.", false]);
   const bread = useOs((s) => s.bread);
@@ -170,6 +173,11 @@ export function Bloombread() {
     };
   }, [item.code]);
 
+  useEffect(() => {
+    if (tab !== "wsb") return;
+    readWsb().then(setWsb, () => setWsb("failed"));
+  }, [tab]);
+
   const draw = () =>
     canvas.current && drawChart(canvas.current, candles.current, live.current.interval, price);
   useEffect(() => void draw());
@@ -245,6 +253,14 @@ export function Bloombread() {
     }
     const span = INTERVALS.find(([name]) => name === first);
     if (span) return setInterval_(span[1]);
+    if (first === "wsb" || first === "news") {
+      setTab(first);
+      return say("");
+    }
+    if (/^\d+$/.test(first) && tab === "wsb") {
+      const talk = typeof wsb === "object" && wsb.list[Number(first) - 1];
+      return talk ? look(talk.code) : say(`there's no number ${first}.`, true);
+    }
     if (/^\d+$/.test(first) && typeof news === "object") {
       const story = news.stories[Number(first) - 1];
       if (!story) return say(`there's no headline ${first}.`, true);
@@ -416,12 +432,48 @@ export function Bloombread() {
         </section>
 
         <section class="news">
-          <h2>
-            news <small>{item.code === "SPY" ? "the market" : item.name || item.code}</small>
-          </h2>
-          {news === "loading" && <p>loading headlines</p>}
-          {news === "failed" && <p>couldn't load any headlines.</p>}
-          {typeof news === "object" &&
+          <div class="tabs">
+            <h2>
+              {tab}{" "}
+              <small>
+                {tab === "wsb"
+                  ? "mentions in 24h"
+                  : item.code === "SPY"
+                    ? "the market"
+                    : item.name || item.code}
+              </small>
+            </h2>
+            <span class="spans">
+              {(["news", "wsb"] as const).map((name) => (
+                <button key={name} class={name === tab ? "on" : ""} onClick={() => setTab(name)}>
+                  {name}
+                </button>
+              ))}
+            </span>
+          </div>
+          {tab === "wsb" && wsb === "loading" && <p>asking the apes</p>}
+          {tab === "wsb" && wsb === "failed" && <p>couldn't load what they're talking about.</p>}
+          {tab === "wsb" && typeof wsb === "object" && (
+            <table class="talk">
+              <tbody>
+                {wsb.list.map((m, i) => (
+                  <tr key={m.code} onClick={() => look(m.code)}>
+                    <td>{i + 1}</td>
+                    <th scope="row">
+                      <button>{m.code}</button>
+                    </th>
+                    <td class="who">{m.name}</td>
+                    <td>{m.count}</td>
+                    <td class={tone(m.count - m.before)}>{signed(m.count - m.before, 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {tab === "news" && news === "loading" && <p>loading headlines</p>}
+          {tab === "news" && news === "failed" && <p>couldn't load any headlines.</p>}
+          {tab === "news" &&
+            typeof news === "object" &&
             (news.stories.length ? (
               <ol>
                 {news.stories.map((s) => (
@@ -453,7 +505,17 @@ export function Bloombread() {
             </a>
             , stocks are their tokenized version
           </span>
-          <span>news: {typeof news === "object" ? news.from : "GDELT"}</span>
+          {tab === "wsb" ? (
+            <span>
+              wsb:{" "}
+              <a href="https://apewisdom.io" target="_blank" rel="noopener noreferrer">
+                ApeWisdom
+              </a>
+              {typeof wsb === "object" && `, ${ago(wsb.at)} old`}
+            </span>
+          ) : (
+            <span>news: {typeof news === "object" ? news.from : "GDELT"}</span>
+          )}
           <span>the bread is fake money. not financial advice</span>
         </p>
       </div>

@@ -44,7 +44,9 @@ npm run check   # typescript
   `shaders.ts` draw it, `sound.ts` is the sound.
 - `src/os/bread/` is the Bloombread Terminal. Prices come from Kraken's public
   websocket and headlines from GDELT (Hacker News if that's busy), straight from the
-  visitor's browser. No server and no API keys. The money in it is fake.
+  visitor's browser. No server and no API keys. The money in it is fake. What
+  r/wallstreetbets talks about is counted by ApeWisdom. That one is fetched by the
+  build, into `dist/wsb.json`, and the site rebuilds every 3 hours to keep it fresh.
 
 The kiosk and browser windows load the site with `?embed=1`, which keeps the OS
 from starting inside itself.

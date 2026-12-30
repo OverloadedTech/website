@@ -3,6 +3,9 @@ name: pages
 on:
   push:
     branches: [main]
+  # for the WSB numbers in Bloombread, they're from when it was built
+  schedule:
+    - cron: "23 */3 * * *"
   workflow_dispatch:
 
 concurrency:

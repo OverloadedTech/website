@@ -189,6 +189,34 @@ async function buildPages() {
   return posts.length;
 }
 
+// Reddit wants a login for everything now, but ApeWisdom counts what r/wallstreetbets talks about.
+// They don't say if a page may ask them directly, so the build does it and the page gets a file.
+async function getWsb() {
+  const ask = async (url) => {
+    const r = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    return r.json();
+  };
+  const count = async () => {
+    const { results } = await ask("https://apewisdom.io/api/v1.0/filter/wallstreetbets/page/1");
+    if (!results.length) throw new Error("ApeWisdom has nothing");
+    const list = results.slice(0, 25).map((s) => ({
+      code: s.ticker,
+      name: s.name.replaceAll("&amp;", "&"),
+      count: Number(s.mentions),
+      before: Number(s.mentions_24h_ago),
+    }));
+    return { at: Date.now(), list };
+  };
+  try {
+    // if they're down, the one that's online now is better than nothing
+    const wsb = await count().catch(() => ask("https://lucazani.com/wsb.json"));
+    await writeFile(join(OUT, "wsb.json"), JSON.stringify(wsb));
+  } catch (e) {
+    console.warn(`no wsb.json, ${e.message}`);
+  }
+}
+
 const esbuildOptions = {
   entryPoints: { main: "src/main.ts", style: "src/style.css" },
   outdir: join(OUT, "assets"),
@@ -213,6 +241,7 @@ async function fullBuild() {
   for (const f of ["main.js", "style.css"]) hash.update(await readFile(join(OUT, "assets", f)));
   assetVersion = hash.digest("hex").slice(0, 8);
 
+  await getWsb();
   const n = await buildPages();
   console.log(`built ${n} posts and the pages into ${OUT}/`);
 }

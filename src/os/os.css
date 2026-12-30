@@ -1532,6 +1532,59 @@ a.btn:hover {
   text-decoration: underline;
 }
 
+.bread .tabs {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.bread .talk {
+  margin-top: 4px;
+}
+
+.bread .talk tr {
+  cursor: pointer;
+}
+
+.bread .talk tr:hover {
+  background: #20170a;
+}
+
+.bread .talk td {
+  padding-left: 1.5ch;
+}
+
+.bread .talk td:first-child {
+  width: 2ch;
+  padding: 0;
+  color: var(--dim);
+}
+
+.bread .talk th {
+  padding-left: 1ch;
+}
+
+.bread .talk th button {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.bread .talk tr:hover th button {
+  color: #fff;
+  background: none;
+}
+
+/* long names get cut off, the numbers never do */
+.bread .talk .who {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  color: var(--dim);
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
 .bread .foot {
   grid-area: foot;
   display: flex;
