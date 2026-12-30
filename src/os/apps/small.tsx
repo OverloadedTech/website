@@ -187,6 +187,7 @@ const MANUAL: [string, string[]][] = [
       "DOOM's engine is free software (GPL), its source is at `/doom/source.tar.gz`.",
       "Bloombread Terminal: stocks, crypto, a chart and the news, with 10,000 fake bread to trade with. type a ticker like `nvda`, `buy 2`, `sell all`, or a number to open that headline. `help` has the rest.",
       "Bloombread's prices are live from Kraken. what it has are tokenized stocks, so they're close to the real price but not the same. headlines are from GDELT, or Hacker News when GDELT is busy.",
+      "Bloombread's chart goes from 1 minute to 1 week per candle, as candles, heikin ashi, bars, a line, a mountain or a baseline. indicators go on and off one by one: sma 20 and 50, ema 9 and 21, bollinger bands, volume, rsi, macd and stochastic. everything on a button can be typed too.",
       "WSB in Bloombread is the 25 tickers r/wallstreetbets talked about the most in 24 hours, and how much more or less than the day before. click one to see it, or type `wsb` for the first and `wsb 2` for the second. it's counted by ApeWisdom, a few times a day.",
       "task manager: units and open windows. you can kill the windows.",
     ],

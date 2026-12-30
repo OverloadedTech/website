@@ -47,6 +47,7 @@ npm run check   # typescript
   visitor's browser. No server and no API keys. The money in it is fake. What
   r/wallstreetbets talks about is counted by ApeWisdom. That one is fetched by the
   build, into `dist/wsb.json`, and the site rebuilds every 3 hours to keep it fresh.
+  `chart.ts` draws the chart and `indicators.ts` is the maths for rsi and the others.
 
 The kiosk and browser windows load the site with `?embed=1`, which keeps the OS
 from starting inside itself.

@@ -19,10 +19,11 @@ export interface Candle {
   high: number;
   low: number;
   close: number;
+  volume: number;
 }
 
 export type Status = "connecting" | "live" | "offline";
-export type Interval = 1 | 15 | 60 | 1440;
+export type Interval = 1 | 5 | 15 | 30 | 60 | 240 | 1440 | 10080;
 
 interface Handlers {
   quote(symbol: string, quote: Quote): void;

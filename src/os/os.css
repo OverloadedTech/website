@@ -1231,7 +1231,7 @@ a.btn:hover {
   --up: #5fcf6b;
   --down: #ff6a5c;
   display: grid;
-  grid-template: auto auto minmax(150px, 1.6fr) minmax(110px, 1fr) auto / 206px 1fr 1.25fr 262px;
+  grid-template: auto auto minmax(150px, 2fr) minmax(110px, 1fr) auto / 206px 1fr 1.25fr 262px;
   grid-template-areas:
     "ask ask ask ask"
     "note note note note"
@@ -1468,6 +1468,25 @@ a.btn:hover {
   margin-left: auto;
 }
 
+.bread .tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: space-between;
+  padding: 0 10px 5px;
+}
+
+.bread .tools .spans {
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0;
+}
+
+.bread .tools button {
+  padding: 0 4px;
+  font-size: 0.72rem;
+}
+
 .bread .plot {
   position: relative;
   flex: 1;
@@ -1481,6 +1500,10 @@ a.btn:hover {
   height: 100%;
 }
 
+.bread .plot canvas:hover {
+  cursor: crosshair;
+}
+
 .bread .plot p {
   position: absolute;
   inset: 0;
@@ -1488,6 +1511,8 @@ a.btn:hover {
   place-content: center;
   margin: 0;
   color: var(--dim);
+  /* the mouse stays on the chart */
+  pointer-events: none;
 }
 
 .bread .wallet,
@@ -1675,7 +1700,7 @@ a.btn:hover {
   }
 
   .bread .chart {
-    height: 320px;
+    height: 420px;
   }
 }
 

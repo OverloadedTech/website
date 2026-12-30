@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from "preact/hooks";
 import { get, set, useOs } from "../state";
-import { drawChart } from "./chart";
+import { drawChart, KINDS, STUDIES, type Kind, type Study } from "./chart";
 import { openMarket, type Candle, type Interval, type Quote, type Status } from "./market";
 import { readNews, type News } from "./news";
 import { readWsb, type Wsb } from "./wsb";
@@ -35,13 +35,22 @@ const START = [
 
 const INTERVALS: [string, Interval][] = [
   ["1m", 1],
+  ["5m", 5],
   ["15m", 15],
+  ["30m", 30],
   ["1h", 60],
+  ["4h", 240],
   ["1d", 1440],
+  ["1w", 10080],
 ];
 
-const HELP =
-  "a ticker shows it (nvda), a number opens that headline (3), buy 2, buy 2 tsla, sell 1, sell all, 1m 15m 1h 1d, wsb shows what they talk about the most, wsb 2 the second, reset";
+const HELP = [
+  "a ticker shows it (nvda, or $line if it's also a command), a number opens that headline (3)",
+  "buy 2, buy 2 tsla, sell 1, sell all, reset",
+  `the chart: ${[...INTERVALS.map(([name]) => name), ...KINDS].join(" ")}`,
+  `on and off: ${STUDIES.join(" ")}`,
+  "wsb shows what they talk about the most, wsb 2 the second",
+].join(". ");
 
 const money = (n: number, digits = 2) =>
   n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -61,6 +70,8 @@ export function Bloombread() {
   const [list, setList] = useState(START);
   const [code, setCode] = useState("SPY");
   const [interval, setInterval_] = useState<Interval>(15);
+  const [kind, setKind] = useState<Kind>("candles");
+  const [studies, setStudies] = useState<Study[]>(["vol", "rsi"]);
   const [status, setStatus] = useState<Status>("connecting");
   const [news, setNews] = useState<News | "loading" | "failed">("loading");
   const [wsb, setWsb] = useState<Wsb | "loading" | "failed">("loading");
@@ -77,12 +88,13 @@ export function Bloombread() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const wanted = useRef<string | null>(null);
+  const mouse = useRef<{ x: number; y: number } | null>(null);
 
   const item = list.find((i) => i.code === code) ?? list[0];
   const quote = quotes.current.get(item.symbol);
   const hype = typeof wsb === "object" ? wsb.list : [];
-  const live = useRef({ item, interval, list });
-  live.current = { item, interval, list };
+  const live = useRef({ item, interval, list, kind, studies });
+  live.current = { item, interval, list, kind, studies };
 
   useEffect(() => {
     let dirty = false;
@@ -177,8 +189,15 @@ export function Bloombread() {
     readWsb().then(setWsb, () => setWsb("failed"));
   }, []);
 
-  const draw = () =>
-    canvas.current && drawChart(canvas.current, candles.current, live.current.interval, price);
+  const draw = () => {
+    const { interval, kind, studies } = live.current;
+    const look = { interval, kind, studies, price, mouse: mouse.current };
+    if (canvas.current) drawChart(canvas.current, candles.current, look);
+  };
+  const point = (at: typeof mouse.current) => {
+    mouse.current = at;
+    draw();
+  };
   useEffect(() => void draw());
   useEffect(() => {
     const ro = new ResizeObserver(draw);
@@ -189,6 +208,8 @@ export function Bloombread() {
   useEffect(() => input.current?.focus({ preventScroll: true }), []);
 
   const say = (text: string, bad = false) => setNote([text, bad]);
+  const flip = (s: Study) =>
+    setStudies((on) => (on.includes(s) ? on.filter((o) => o !== s) : [...on, s]));
 
   function trade(side: "buy" | "sell", what: string, of: Item) {
     const q = quotes.current.get(of.symbol);
@@ -236,9 +257,10 @@ export function Bloombread() {
   }
 
   function submit() {
-    const words = value.trim().toLowerCase().replace(/^\$/, "").split(/\s+/);
+    const typed = value.trim().toLowerCase();
     setValue("");
-    const [first, second, third] = words;
+    if (typed[0] === "$") return look(typed.slice(1));
+    const [first, second, third] = typed.split(/\s+/);
     if (!first) return;
     if (first === "help" || first === "?") return say(HELP);
     if (first === "reset") {
@@ -252,6 +274,10 @@ export function Bloombread() {
     }
     const span = INTERVALS.find(([name]) => name === first);
     if (span) return setInterval_(span[1]);
+    const shape = KINDS.find((k) => k === first);
+    if (shape) return setKind(shape);
+    const study = STUDIES.find((s) => s === first);
+    if (study) return flip(study);
     if (first === "wsb") {
       const talk = hype[Number(second ?? 1) - 1];
       return talk ? look(talk.code) : say(`wsb: there's no number ${second ?? 1}.`, true);
@@ -356,8 +382,32 @@ export function Bloombread() {
               ))}
             </span>
           </div>
+          <div class="tools">
+            <span class="spans">
+              {KINDS.map((k) => (
+                <button key={k} class={k === kind ? "on" : ""} onClick={() => setKind(k)}>
+                  {k}
+                </button>
+              ))}
+            </span>
+            <span class="spans">
+              {STUDIES.map((s) => {
+                const on = studies.includes(s);
+                return (
+                  <button key={s} class={on ? "on" : ""} aria-pressed={on} onClick={() => flip(s)}>
+                    {s}
+                  </button>
+                );
+              })}
+            </span>
+          </div>
           <div class="plot">
-            <canvas ref={canvas} aria-label={`${item.code} price chart`} />
+            <canvas
+              ref={canvas}
+              aria-label={`${item.code} price chart`}
+              onPointerMove={(e) => point({ x: e.offsetX, y: e.offsetY })}
+              onPointerLeave={() => point(null)}
+            />
             {!candles.current.length && (
               <p>
                 {status === "live"
