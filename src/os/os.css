@@ -1231,13 +1231,13 @@ a.btn:hover {
   --up: #5fcf6b;
   --down: #ff6a5c;
   display: grid;
-  grid-template: auto auto minmax(150px, 1.25fr) minmax(110px, 1fr) auto / 218px 1fr 1.25fr;
+  grid-template: auto auto minmax(150px, 1.6fr) minmax(110px, 1fr) auto / 206px 1fr 1.25fr 262px;
   grid-template-areas:
-    "ask ask ask"
-    "note note note"
-    "list chart chart"
-    "list wallet news"
-    "foot foot foot";
+    "ask ask ask ask"
+    "note note note note"
+    "list chart chart wsb"
+    "list wallet news wsb"
+    "foot foot foot foot";
   gap: 1px;
   height: 100%;
   font-family: var(--mono);
@@ -1532,57 +1532,85 @@ a.btn:hover {
   text-decoration: underline;
 }
 
-.bread .tabs {
-  display: flex;
-  gap: 10px;
-  align-items: center;
+.bread .wsb {
+  grid-area: wsb;
+  overflow-y: auto;
 }
 
-.bread .talk {
-  margin-top: 4px;
+.bread .wsb h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 3px 10px;
+  color: #000;
+  background: var(--amber);
 }
 
-.bread .talk tr {
-  cursor: pointer;
+.bread .wsb h2 b {
+  margin-right: 4px;
+  font-size: 1.05rem;
+  color: #000;
 }
 
-.bread .talk tr:hover {
-  background: #20170a;
-}
-
-.bread .talk td {
-  padding-left: 1.5ch;
-}
-
-.bread .talk td:first-child {
-  width: 2ch;
-  padding: 0;
+.bread .wsb p {
+  margin: 6px 10px;
   color: var(--dim);
 }
 
-.bread .talk th {
-  padding-left: 1ch;
-}
-
-.bread .talk th button {
+.bread .wsb ol {
+  margin: 0;
   padding: 0;
-  background: none;
-  border: 0;
+  list-style: none;
 }
 
-.bread .talk tr:hover th button {
-  color: #fff;
-  background: none;
+.bread .wsb li {
+  margin: 0;
 }
 
-/* long names get cut off, the numbers never do */
-.bread .talk .who {
+/* the lighter part is how much they talk about it, next to the first one */
+.bread .wsb li button {
+  display: grid;
+  grid-template-columns: 2ch 5.5ch 1fr auto 4.5ch;
+  gap: 0 1ch;
+  align-items: baseline;
   width: 100%;
-  max-width: 0;
+  padding: 3px 10px;
+  text-align: right;
+  background: linear-gradient(90deg, #452c08 var(--hype), transparent 0);
+  border: 0;
+  border-bottom: 1px solid #000;
+}
+
+.bread .wsb li:first-child button {
+  padding: 7px 10px;
+}
+
+.bread .wsb li:first-child b {
+  font-size: 1.05rem;
+}
+
+.bread .wsb li button:hover {
+  color: var(--amber);
+  background: linear-gradient(90deg, #6b450d var(--hype), #20170a 0);
+}
+
+.bread .wsb li b {
+  color: #fff;
+  text-align: left;
+}
+
+.bread .wsb li.here b {
+  color: #000;
+  background: var(--amber);
+}
+
+.bread .wsb .who {
   overflow: hidden;
+  font-size: 0.72rem;
   color: var(--dim);
   text-align: left;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .bread .foot {
@@ -1603,6 +1631,18 @@ a.btn:hover {
 
 .bread .foot .offline {
   color: var(--down);
+}
+
+@container (max-width: 1000px) {
+  .bread {
+    grid-template-columns: 230px 1fr 1.25fr;
+    grid-template-areas:
+      "ask ask ask"
+      "note note note"
+      "list chart chart"
+      "wsb wallet news"
+      "foot foot foot";
+  }
 }
 
 @container (max-width: 660px) {
@@ -1628,6 +1668,10 @@ a.btn:hover {
 
   .bread .list {
     max-height: 200px;
+  }
+
+  .bread .wsb {
+    max-height: 300px;
   }
 
   .bread .chart {

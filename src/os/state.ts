@@ -164,7 +164,7 @@ const SIZES: Record<App, [number, number]> = {
   taskmgr: [560, 440],
   paint: [960, 640],
   geometry: [520, 520],
-  bread: [980, 660],
+  bread: [1180, 740],
   manual: [720, 560],
   colours: [300, 280],
 };
